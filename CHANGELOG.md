@@ -214,6 +214,16 @@ Version 4.0
 
 ### Fixes
 
+* **An iteration of the NEBM and string method `relax` is one step of `dt`.**
+  `ChainMethodBase.relax` advanced its time again after `run_until` had
+  already set it, so after the first iteration every step integrated twice
+  `dt` while dividing the change of the band by `dt`: the reported `max dYdt`
+  was twice the true rate, and `stopping_dYdt` was compared with that. A run
+  with a fixed `max_iterations` now covers half the simulated time it did, so
+  it needs twice the iterations or twice `dt` to reach the same band, and the
+  same `stopping_dYdt` stops at a slightly less converged band; halving it
+  gives the old behaviour. `stopping_max_force` is not affected
+
 * **`fidimag.common.plot` no longer uses `mpl_toolkits`.** The colorbars were
   built with `ImageGrid`, whose only purpose here was to make them scale with
   the subplots, which `Figure.colorbar` does itself when told which axes to
