@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.12', '3.13', '3.14']
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
 
     runs-on: ${{ matrix.os }}
 
@@ -26,7 +26,7 @@ jobs:
         run: |
           sudo apt-get -y update
           sudo apt-get install -y cmake gcc g++
-          sudo apt-get install -y libatlas-base-dev libatlas3-base
+          sudo apt-get install -y libopenblas-dev liblapack-dev
 
       - name: "Install SUNDIALS and FFTW"
         working-directory: ./bin
