@@ -258,8 +258,11 @@ class DriverBase:
             self.integrator = StepIntegrator(self.spin, self.step_rhs,
                                              step=integrator)
         elif integrator == "euler_openmp" or integrator == "rk4_openmp":
-            self.integrator = CvodeSolver_OpenMP(self.spin, self.step_rhs,
-                                                 integrator)
+            # The same stepper as the names without _openmp: its own arithmetic is too little to be worth
+            # threading, and the right hand side is parallel inside the kernels whichever name is used. (It was
+            # built on the CVODE class, which calls the right hand side as f(t, y, ydot) and so failed at once)
+            self.integrator = StepIntegrator(self.spin, self.step_rhs,
+                                             step=integrator[:-len("_openmp")])
         elif integrator == "scipy":
             self.integrator = ScipyIntegrator(self.spin, self.step_rhs)
         else:
@@ -346,8 +349,9 @@ class DriverBase:
     def compute_dmdt(self, dt):
         m0 = self.spin_last
         m1 = self.spin
-        dm = (m1 - m0).reshape((3, -1))
-        max_dm = np.max(np.sqrt(np.sum(dm ** 2, axis=0)))
+        # the change of each spin: its three components are next to each other in the array
+        dm = (m1 - m0).reshape((-1, 3))
+        max_dm = np.max(np.sqrt(np.sum(dm ** 2, axis=1)))
         max_dmdt = max_dm / dt
         return max_dmdt
 
