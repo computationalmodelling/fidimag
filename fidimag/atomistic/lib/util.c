@@ -3,7 +3,7 @@
 #include "math.h"
 
 // compute the S \cdot (S_i \times S_j)
-inline double volume(double S[3], double Si[3], double Sj[3]) {
+static inline double volume(double S[3], double Si[3], double Sj[3]) {
   double tx = S[0] * (-Si[2] * Sj[1] + Si[1] * Sj[2]);
   double ty = S[1] * (Si[2] * Sj[0] - Si[0] * Sj[2]);
   double tz = S[2] * (-Si[1] * Sj[0] + Si[0] * Sj[1]);
@@ -366,7 +366,7 @@ void compute_px_py_c(double *spin, int nx, int ny, int nz, double *px,
   }
 }
 
-inline int get_index(int i, int j, int k, int nx, int nxy) {
+static inline int get_index(int i, int j, int k, int nx, int nxy) {
 
   return k * nxy + j * nx + i;
 }

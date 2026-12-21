@@ -1,0 +1,49 @@
+name: macOS test
+
+# Started by hand, from the Actions tab or with `gh workflow run macos.yml`. It
+# follows the macOS instructions of BUILD.md, and runs the test of the domain
+# wall moved by a current, which gave a wrong answer on macOS (issue #117)
+on: workflow_dispatch
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    env:
+      CC: gcc-15
+      CXX: g++-15
+      CMAKE_GENERATOR: Unix Makefiles
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+
+      - name: "Install the build tools"
+        run: |
+          brew install gcc@15 cmake wget uv
+          sw_vers; uname -m; $CC --version
+
+      - name: "Install SUNDIALS and FFTW"
+        working-directory: ./bin
+        run: |
+          bash install-fftw.sh
+          bash install-sundials.sh
+
+      - name: "Build and install Fidimag"
+        run: uv sync --frozen --all-extras --python 3.13
+
+      - name: "Spin transfer torque tests (issue #117)"
+        id: stt
+        working-directory: ./tests
+        run: uv run --no-sync pytest -v test_stt.py test_stt_slonczewski.py test_stt_dw.py test_stt_dw_atomistic.py
+
+      - name: "Where the spin transfer torque goes wrong"
+        if: failure() && steps.stt.conclusion == 'failure'
+        working-directory: ./tests
+        run: uv run --no-sync python ../.github/workflows/stt_diagnostics.py
+
+      - name: "Quick tests"
+        if: success() || steps.stt.conclusion == 'failure'
+        working-directory: ./tests
+        run: uv run --no-sync pytest -v -m "not slow and not run_oommf"

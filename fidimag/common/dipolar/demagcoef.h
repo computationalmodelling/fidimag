@@ -79,11 +79,11 @@ double
 CalculateSDA00(double x, double y, double z,
                double dx, double dy, double dz);
 
-inline double
+static inline double
 CalculateSDA11(double x, double y, double z,
                double dx, double dy, double dz) { return CalculateSDA00(y, x, z, dy, dx, dz); }
 
-inline double
+static inline double
 CalculateSDA22(double x, double y, double z,
                double dx, double dy, double dz) { return CalculateSDA00(z, y, x, dz, dy, dx); }
 
@@ -91,11 +91,11 @@ double
 CalculateSDA01(double x, double y, double z,
                double dx, double dy, double dz);
 
-inline double
+static inline double
 CalculateSDA02(double x, double y, double z,
                double dx, double dy, double dz) { return CalculateSDA01(x, z, y, dx, dz, dy); }
 
-inline double
+static inline double
 CalculateSDA12(double x, double y, double z,
                double dx, double dy, double dz) { return CalculateSDA01(y, z, x, dy, dz, dx); }
 

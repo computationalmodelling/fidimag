@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-inline double Nxxdipole(double x, double y, double z) {
+static inline double Nxxdipole(double x, double y, double z) {
   double x2 = x * x;
   double y2 = y * y;
   double z2 = z * z;
@@ -16,7 +16,7 @@ inline double Nxxdipole(double x, double y, double z) {
   return -(2 * x2 - y2 - z2) / (R * R * r);
 }
 
-inline double Nxydipole(double x, double y, double z) {
+static inline double Nxydipole(double x, double y, double z) {
   double R = x * x + y * y + z * z;
   if (R == 0)
     return 0.0;

@@ -221,17 +221,17 @@ void dmi_field_interfacial_atomistic(double *restrict spin, double *restrict fie
 }
 
 
-inline double single_energy_x(double D, double Si[3], double Sj[3]){
+static inline double single_energy_x(double D, double Si[3], double Sj[3]){
     double tx = D*(-Si[2]*Sj[1]+Si[1]*Sj[2]);
     return tx;
 }
 
-inline double single_energy_y(double D, double Si[3], double Sj[3]){
+static inline double single_energy_y(double D, double Si[3], double Sj[3]){
     double ty = D*(Si[2]*Sj[0]-Si[0]*Sj[2]);
     return ty;
 }
 
-inline double single_energy_z(double D, double Si[3], double Sj[3]){
+static inline double single_energy_z(double D, double Si[3], double Sj[3]){
     double tz = D*(-Si[1]*Sj[0]+Si[0]*Sj[1]);
     return tz;
 }

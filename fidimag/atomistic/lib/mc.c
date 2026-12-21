@@ -1,12 +1,12 @@
 #include "clib.h"
 #include "fidimag_random.h"
 
-inline double dot(double a[3], double b[3]) {
+static inline double dot(double a[3], double b[3]) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
 // helper function to compute the bulk DMI for a cuboid mesh with neighbour i
-inline double dmi_energy_site(double a[3], double b[3], int i) {
+static inline double dmi_energy_site(double a[3], double b[3], int i) {
   double res = 0;
   switch (i) {
   case 0:
@@ -34,7 +34,7 @@ inline double dmi_energy_site(double a[3], double b[3], int i) {
 }
 
 // note that this DMI only works for a 2d hexagonal mesh.
-inline double dmi_energy_hexagonal_site(double a[3], double b[3], int i) {
+static inline double dmi_energy_hexagonal_site(double a[3], double b[3], int i) {
   double res = 0;
   switch (i) {
   case 0:
@@ -66,7 +66,7 @@ inline double dmi_energy_hexagonal_site(double a[3], double b[3], int i) {
 }
 
 // helper function to compute the cubic energy
-inline double cubic_energy_site(double *m, double Kc) {
+static inline double cubic_energy_site(double *m, double Kc) {
 
   double mx2 = m[0] * m[0];
   double my2 = m[1] * m[1];

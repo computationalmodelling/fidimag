@@ -8,20 +8,20 @@
 // ----------------------------------------------------------------------------
 
 /* 3 components for the cross product calculations */
-inline double cross_x(double a0, double a1, double a2, double b0, double b1,
+static inline double cross_x(double a0, double a1, double a2, double b0, double b1,
                       double b2) {
     return a1 * b2 - a2 * b1;
 }
-inline double cross_y(double a0, double a1, double a2, double b0, double b1,
+static inline double cross_y(double a0, double a1, double a2, double b0, double b1,
                       double b2) {
     return a2 * b0 - a0 * b2;
 }
-inline double cross_z(double a0, double a1, double a2, double b0, double b1,
+static inline double cross_z(double a0, double a1, double a2, double b0, double b1,
                       double b2) {
     return a0 * b1 - a1 * b0;
 }
 
-inline void normalise(double *m, int *pins, int n) {
+static inline void normalise(double *m, int *pins, int n) {
     int i, j, k;
     double mm;
     for (int id = 0; id < n; id++) {

@@ -36,7 +36,7 @@ void initial_rng_mt19973(mt19937_state *state, int seed) {
 }
 
 //return a integer in [0, MT19973_RAND_MAX]
-inline unsigned int rand_int(mt19937_state *state) {
+static inline unsigned int rand_int(mt19937_state *state) {
     
     unsigned int x;
     int index_t = state->index_t;
@@ -66,7 +66,7 @@ double random_double_half_open(mt19937_state *state) {
 }
 
 //return a double number in [0,1] with uniform distribution
-inline double random_double(mt19937_state *state) {
+static inline double random_double(mt19937_state *state) {
     return ((double) rand_int(state)) / 4294967295.0;
 }
 
@@ -93,7 +93,7 @@ const double inv_d[] = { 7.784695709041462e-03, 3.224671290700398e-01,
 //inverse normal distribution function, see http://home.online.no/~pjacklam/notes/invnorm/
 //it seems the link is broken,  see http://www.psychometrica.de/norming/NormalDistribution.java for the jave implementation
 // or see https://github.com/stan-dev/stan/issues/1157 for another example
-inline double invnorm(mt19937_state *state) {
+static inline double invnorm(mt19937_state *state) {
 	double q, r;
 	double p = (((double) rand_int(state))+0.5) / 4294967296.0; //0<p<1
 

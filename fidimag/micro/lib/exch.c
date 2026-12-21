@@ -160,7 +160,7 @@ void compute_exch_field_micro(double *restrict m, double *restrict field, double
     }
 }
 
-inline int get_index(int nx, int ny, int i, int j, int k) {
+static inline int get_index(int nx, int ny, int i, int j, int k) {
     return k * nx * ny + j * nx + i;
 }
 
