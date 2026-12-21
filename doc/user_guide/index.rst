@@ -11,6 +11,7 @@ User Guide
    ipynb/1d_domain_wall
    ipynb/anisotropic-grain-structure
    ipynb/current-driven-domain-wall
+   ipynb/baryakhtar-domain-wall-mobility
    ipynb/ferromagnetic-resonance-stdprob
    ipynb/isolated_skyrmion
    ipynb/Simulating an Anisotropic Grain Structure

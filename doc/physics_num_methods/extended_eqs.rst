@@ -47,6 +47,46 @@ and
 
 
 
+Landau-Lifshitz-Baryakhtar equation
+---------------------------------------
+Bar'yakhtar [Sov. Phys. JETP 60, 863 (1984)] adds to the local relaxation of
+the Landau-Lifshitz equation a nonlocal term of exchange origin, which depends
+on the spatial derivatives of the effective field. The equation implemented in
+the ``llbar_full`` driver of the micromagnetic simulations is
+
+.. math::
+   \frac{\partial \vec{m}}{\partial t} = - \gamma \vec{m} \times \vec{H} + \gamma \left( \alpha \vec{H} - \beta \nabla^2 \vec{H} \right)
+
+where :math:`\alpha` is the local relaxation constant and :math:`\beta` the
+exchange one, which has units of :math:`\text{m}^2`. This :math:`\beta` is not
+the nonadiabatic parameter of the spin transfer torques below. The length of
+:math:`\vec{m}` is not fixed in this equation, so the effective field includes a
+term that relaxes it, with the longitudinal susceptibility :math:`\chi`,
+
+.. math::
+   \vec{H}_{\chi} = \frac{M_s}{2 \chi} (1 - m^2) \vec{m}
+
+If the length of :math:`\vec{m}` relaxes much faster than its direction changes,
+only the field perpendicular to :math:`\vec{m}` matters,
+:math:`\vec{H}_{\perp} = \vec{H} - (\vec{m} \cdot \vec{H}) \vec{m}`, and the
+equation reduces to the one in the ``llbar`` driver,
+
+.. math::
+   \frac{\partial \vec{m}}{\partial t} = - \gamma \vec{m} \times \vec{H}_{\perp} - \gamma \vec{m} \times \left[ \vec{m} \times \left( \alpha \vec{H}_{\perp} - \beta \nabla^2 \vec{H}_{\perp} \right) \right]
+
+which is the Landau-Lifshitz equation when :math:`\beta = 0`. The Laplacian is
+computed with the nearest neighbours that have material, and it does not wrap
+around the edges of a periodic mesh.
+
+The nonlocal term damps short wavelengths more strongly: a spin wave with wave
+vector :math:`k` and frequency :math:`\omega_k`, on a uniform state along the
+field, decays at the rate
+:math:`(\alpha + \beta k^2)\, \omega_k`. To first order in :math:`\beta`, a domain
+wall of width :math:`\Delta` has the relaxation constant
+:math:`\alpha + \beta / (3 \Delta^2)`, which is compared with simulations in
+:doc:`../user_guide/ipynb/baryakhtar-domain-wall-mobility`.
+
+
 Spin transfer torque (Zhang-Li model)
 ---------------------------------------
 The extended equation with current is,

@@ -395,7 +395,7 @@ Version 4.0
 * **The Baryakhtar drivers work** (#190). `llbar` could not be constructed, and
   the kernels of `llbar` and `llbar_full` read the fields in the wrong layout
   and `alpha` past its end. Both are now tested against the equations, and
-  there is a notebook on the domain wall mobility
+  there is a notebook on the domain wall mobility in the user guide
 * **Atomistic interfacial DMI** read the strength of each bond from the wrong
   place, so the field was wrong if `D` differed between bonds. A uniform `D`
   was not affected (#191)
