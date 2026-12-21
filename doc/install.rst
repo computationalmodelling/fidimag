@@ -107,14 +107,19 @@ installation is needed. We advise that you use the brew package manager:
 
 .. code-block:: bash
 
-    brew install cmake gcc@15
+    brew install cmake gcc@15 wget
 
-Then specify the compilers when building, since the build has to use the same
-ones for the C and C++ modules:
+Then specify the compilers, for the libraries (SUNDIALS needs the Fortran one)
+and for Fidimag, and build them:
 
 .. code-block:: bash
 
-    CC=gcc-15 CXX=g++-15 CMAKE_GENERATOR="Unix Makefiles" uv sync
+    export CC=gcc-15 CXX=g++-15 FC=gfortran-15
+    cd bin
+    bash install-fftw.sh
+    bash install-sundials.sh
+    cd ..
+    CMAKE_GENERATOR="Unix Makefiles" uv sync
 
 You can then follow the same installation instructions as for Linux, but don't
 worry about BLAS and LAPACK as they are taken care of for you.

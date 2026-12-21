@@ -18,7 +18,10 @@ This guide covers building Fidimag from source using the modern build system (sc
 
 ```bash
 # Install build tools
-brew install cmake gcc@15
+brew install cmake gcc@15 wget
+
+# Use the Homebrew compilers: clang has no OpenMP, and SUNDIALS needs Fortran
+export CC=gcc-15 CXX=g++-15 FC=gfortran-15
 
 # Install SUNDIALS and FFTW to ./local/
 cd bin

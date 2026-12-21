@@ -13,6 +13,7 @@ jobs:
     env:
       CC: gcc-15
       CXX: g++-15
+      FC: gfortran-15
       CMAKE_GENERATOR: Unix Makefiles
 
     steps:
