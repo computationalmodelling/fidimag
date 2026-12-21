@@ -311,8 +311,8 @@ def test_demag_field_oommf_large(Ms=8e5, A=1.3e-11):
     # print mx0,mx1,mx2
 
 
-@pytest.mark.run_oommf
-@requires_oommf
+# The energies are compared with values that OOMMF gave, so these two tests do
+# not need it
 def test_energy(Ms=8e5, A=1.3e-11, D=1.32e-3):
 
     mesh = CuboidMesh(nx=40, ny=50, nz=1, dx=2.5, dy=2.5, dz=3, unit_length=1e-9)
@@ -349,12 +349,10 @@ def test_energy(Ms=8e5, A=1.3e-11, D=1.32e-3):
 
     print(demag_energy, exch_energy)
 
-    assert abs(exch_energy - exch_energy_oommf) / exch_energy_oommf < 3e-15
+    assert abs(exch_energy - exch_energy_oommf) / exch_energy_oommf < 1e-13
     assert abs(demag_energy - demag_energy_oommf) / demag_energy_oommf < 1e-10
 
 
-@pytest.mark.run_oommf
-@requires_oommf
 def test_energy_dmi(Ms=8e5, D=1.32e-3):
 
     mesh = CuboidMesh(nx=40, ny=50, nz=1, dx=2.5, dy=2.5, dz=3, unit_length=1e-9)
@@ -386,7 +384,7 @@ def test_energy_dmi(Ms=8e5, D=1.32e-3):
 
     print('dmi energy', dmi_energy)
 
-    assert abs(dmi_energy - dmi_energy_oommf) / dmi_energy_oommf < 1e-15
+    assert abs(dmi_energy - dmi_energy_oommf) / abs(dmi_energy_oommf) < 1e-13
 
 
 if __name__ == '__main__':

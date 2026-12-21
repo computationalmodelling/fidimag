@@ -169,6 +169,39 @@ def test_dmi_field_oommf(D=4.1e-3, Ms=2.6e5):
 
 
 
+def test_demag_field_oommf(Ms=6e5):
+    """The FFT and the exact demagnetising fields, against OOMMF 2.1a4."""
+    mesh = CuboidMesh(nx=5, ny=2, nz=3, unit_length=1e-9)
+    sim = Sim(mesh)
+
+    sim.Ms = Ms
+
+    demag = Demag()
+    sim.add(demag)
+
+    def init_m(pos):
+
+        x = pos[0]
+
+        if x <= 2:
+            return (1, 0, 0)
+        elif x >= 4:
+            return (0, 0, 1)
+        else:
+            return (0, 1, 0)
+
+    sim.set_m(init_m)
+    field = demag.compute_field()
+    exact = demag.compute_exact()
+
+    omf_file = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            'omfs', 'test_demag_field_oommf.ohf')
+    field_oommf = OMF2(omf_file).get_all_mags()
+
+    assert max(compare_fields(field_oommf, exact)) < 2e-14
+    assert np.max(abs(field - field_oommf)) < 2e-9
+
+
 def test_demag_field_oommf_large(Ms=8e5, A=1.3e-11):
     mesh = CuboidMesh(nx=150, ny=50, nz=1, dx=2.5, dy=2.5, dz=3, unit_length=1e-9)
     sim = Sim(mesh)
