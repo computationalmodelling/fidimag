@@ -272,7 +272,7 @@ class DMI(Energy):
 
         micro_clib.compute_dmi_field(m,
                                      self.field,
-                                     self.energy,
+                                     self.energy_density,
                                      self.Ms_inv,
                                      self.Ds,
                                      self.n_dmis,

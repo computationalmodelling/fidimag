@@ -31,7 +31,7 @@ class UniformExchange(Energy):
 
         micro_clib.compute_exchange_field_micro(m,
                                                 self.field,
-                                                self.energy,
+                                                self.energy_density,
                                                 self.Ms_inv,
                                                 self.A,
                                                 self.dx,

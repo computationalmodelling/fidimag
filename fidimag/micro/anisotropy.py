@@ -30,7 +30,7 @@ class UniaxialAnisotropy(Energy):
             m = self.spin
         micro_clib.compute_anisotropy_micro(m,
                                             self.field,
-                                            self.energy,
+                                            self.energy_density,
                                             self.Ms_inv,
                                             self._Ku,
                                             self._axis,
@@ -67,7 +67,7 @@ class UniaxialAnisotropy4(Energy):
             m = self.spin
         micro_clib.compute_anisotropy4_micro(m,
                                              self.field,
-                                             self.energy,
+                                             self.energy_density,
                                              self.Ms_inv,
                                              self._K1,
                                              self._K2,
