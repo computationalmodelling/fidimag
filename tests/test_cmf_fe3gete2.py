@@ -2,11 +2,13 @@
 The mean-field driver against published spin states of Fe3GeTe2
 (Birch et al., Nat. Commun. 13, 3035 (2022)).
 
-cmf_fe3gete2.npz has two states of the data of the paper, a lattice with 13
-skyrmions at beta = 0.5 and two consecutive fields (doi:10.5281/zenodo.6346695,
-CC BY 4.0, folder dmi_0.2), and the anisotropy of every site: 2.5 with the
-disorder of 1% of the paper, obtained from another state, the saturated one at
-h = -15. Energies are in units of k_B x 1 K, so that T = 1 / beta.
+cmf_fe3gete2.npz is adapted from the data set of the paper, by the same authors
+(https://doi.org/10.5281/zenodo.6346695), under the licence CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). The changes are listed in
+cmf_fe3gete2.license.txt. It has two states, a lattice with 13 skyrmions at
+beta = 0.5 and two consecutive fields, and the anisotropy of every site: 2.5 with
+the disorder of 1% of the paper, obtained from another state, the saturated one
+at h = -15. Energies are in units of k_B x 1 K, so that T = 1 / beta.
 """
 import os
 
