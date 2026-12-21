@@ -9,9 +9,9 @@ duration = 10
 
 def read_data(i):
     m = np.load('dyn_npys/m_%d.npy'%i)
-    m.shape = (-1,3)
+    m = m.reshape(-1,3)
     mx = m[:,2]
-    mx.shape=(140,140)
+    mx = mx.reshape(140,140)
     return mx
 
 fig_mpl, ax = plt.subplots(1,figsize=(5,5), facecolor='white')

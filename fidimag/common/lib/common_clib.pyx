@@ -140,14 +140,13 @@ def normalise(a):
     """
     normalise the given array a
     """
-    a.shape = (-1, 3)
+    a = np.asarray(a).reshape(-1, 3)
     b = np.sqrt(a[:, 0] ** 2 + a[:, 1] ** 2 + a[:, 2] ** 2)
     ids = (b == 0)
     b[ids] = 1.0
     a[:, 0] /= b
     a[:, 1] /= b
     a[:, 2] /= b
-    a.shape = (-1,)
 
 def init_scalar(value, mesh, *args):
 
@@ -187,9 +186,9 @@ def init_vector(m0, mesh, dim=3, norm=False, *args):
         if m0.shape == (dim, ):
             spin[:] = m0  # broadcasting
         else:
-            spin.shape = (-1)
+            spin = spin.reshape(-1)
             spin[:] = m0  # overwriting the whole thing
-    spin.shape = (-1,)
+    spin = spin.reshape(-1)
     if norm:
         normalise(spin)
     return spin

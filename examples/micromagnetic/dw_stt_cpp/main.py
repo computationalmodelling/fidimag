@@ -70,7 +70,7 @@ def model(xs, x0):
 
 def extract_dw(m):
 
-    m.shape=(-1,3)
+    m = m.reshape(-1,3)
     mx = m[:,0]
     my = m[:,1]
     mz = m[:,2]

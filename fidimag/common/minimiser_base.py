@@ -88,8 +88,7 @@ class MinimiserBase:
     def normalise_field(self, a):
         norm = np.sqrt(np.sum(a.reshape(-1, 3) ** 2, axis=1))
         norm_a = a.reshape(-1, 3) / norm[:, np.newaxis]
-        norm_a.shape = (-1,)
-        return norm_a
+        return norm_a.reshape(-1)
 
     def field_cross_product(self, a, b):
         aXb = np.cross(a.reshape(-1, 3), b.reshape(-1, 3))

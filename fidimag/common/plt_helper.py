@@ -63,14 +63,14 @@ def plot_m(mesh, npy, comp='x', based=None):
     if based is not None:
         data = data - based
 
-    data.shape = (-1, 3)
+    data = data.reshape(-1, 3)
     m = data[:, cmpi]
 
     nx = mesh.nx
     ny = mesh.ny
     nz = mesh.nz
 
-    m.shape = (nz, ny, nx)
+    m = m.reshape(nz, ny, nx)
 
     m2 = m[0, :, :]
 
@@ -96,8 +96,8 @@ def plot_energy_2d(name, step=-1):
     dms = np.loadtxt('%s_dms.ndt' % name)
 
     if data.ndim == 1:
-        data.shape = (1, -1)
-        dms.shape = (1, -1)
+        data = data.reshape(1, -1)
+        dms = dms.reshape(1, -1)
 
     if step < 0:
         step = data[-1, 0]
@@ -128,7 +128,7 @@ def plot_energy_3d(name, key_steps=50, filename=None):
     data = np.loadtxt('%s_energy.ndt' % name)
 
     if data.ndim == 1:
-        data.shape = (1, -1)
+        data = data.reshape(1, -1)
 
     fig = plt.figure()
     ax = fig.gca(projection='3d')

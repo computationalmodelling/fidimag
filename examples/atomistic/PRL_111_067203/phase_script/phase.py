@@ -76,7 +76,7 @@ def compute_skx_num(T=0.1, H=0.15):
 
 def plot_res(Ts, Hs, res):
     mesh_x, mesh_y = np.meshgrid(Ts, Hs)
-    res.shape = (len(Ts), len(Hs))
+    res = res.reshape(len(Ts), len(Hs))
 
     fig = plt.figure(figsize=(6, 4))
 

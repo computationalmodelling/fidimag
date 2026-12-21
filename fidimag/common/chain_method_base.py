@@ -398,7 +398,7 @@ class ChainMethodBase:
         directory = "vtks/{}_{:05d}".format(self.name, self.iterations)
         self.VTK.directory = directory
 
-        self.band.shape = (self.n_images, -1)
+        band = self.band.reshape(self.n_images, -1)
 
         # We use Ms from the simulation assuming that all the images are the
         # same
@@ -414,18 +414,16 @@ class ChainMethodBase:
 
             if coordinates_function:
                 self.VTK.save_vector(
-                    coordinates_function(self.band[i]).reshape(-1, 3),
+                    coordinates_function(band[i]).reshape(-1, 3),
                     name='spins'
                     )
             else:
                 self.VTK.save_vector(
-                    self.band[i].reshape(-1, 3),
+                    band[i].reshape(-1, 3),
                     name='spins'
                     )
 
             self.VTK.write_file(step=i)
-
-        self.band.shape = (-1, )
 
     def save_npys(self, coordinates_function=None):
         """
@@ -448,14 +446,13 @@ class ChainMethodBase:
 
         # Save the images with the format: 'image_{}.npy'
         # where {} is the image number, starting from 0
-        self.band.shape = (self.n_images, -1)
+        band = self.band.reshape(self.n_images, -1)
         for i in range(self.n_images):
             name = os.path.join(directory, 'image_{:06}.npy'.format(i))
             if coordinates_function:
-                np.save(name, coordinates_function(self.band[i, :]))
+                np.save(name, coordinates_function(band[i, :]))
             else:
-                np.save(name, self.band[i])
-        self.band.shape = (-1)
+                np.save(name, band[i])
 
     def initialise_integrator(self, integrator='cvode_bdf', rtol=1e-6, atol=1e-6,
                               linear_solver='spgmr', maxl=30, maxrs=10):
@@ -613,9 +610,8 @@ class ChainMethodBase:
             A 1D array with one norm per image.
         """
 
-        A_minus_B = A - B
+        A_minus_B = (A - B).reshape(-1, self.n_dofs_image)
 
-        A_minus_B.shape = (-1, self.n_dofs_image)
         A_minus_B = np.apply_along_axis(
             lambda y: compute_norm(y[self._material], scale=True),
             axis=1,
@@ -1021,15 +1017,12 @@ class ChainMethodBase:
             self.compute_tangents(self.band)
             self.compute_distances()
 
-        self.negH.shape = (self.n_images, -1)
-        self.tangents.shape = (self.n_images, -1)
+        negH = self.negH.reshape(self.n_images, -1)
+        tangents = self.tangents.reshape(self.n_images, -1)
 
         deltas = np.zeros(self.n_images)
         for i in range(self.n_images):
-            deltas[i] = np.dot(self.scale * self.negH[i], self.tangents[i])
-
-        self.negH.shape = (-1)
-        self.tangents.shape = (-1)
+            deltas[i] = np.dot(self.scale * negH[i], tangents[i])
 
         ds = self.path_distances
         E = self.energies

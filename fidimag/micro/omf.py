@@ -72,9 +72,7 @@ class OMF2:
         field for every node as a numpy array
         """
         if order == 'xyz':
-            d = self.data.copy()
-            d.shape = (-1)
-            return d
+            return self.data.copy().reshape(-1)
 
         elif order == 'xxx':
             return np.array([self.data[:, 0],

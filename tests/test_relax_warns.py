@@ -40,7 +40,7 @@ def test_the_warning_reports_what_it_reached():
     with pytest.warns(RuntimeWarning) as record:
         sim.driver.relax(max_steps=2, stopping_dmdt=0.01, printing=False,
                          save_m_steps=None, save_vtk_steps=None)
-    message = str(record[0].message)
+    message = str(next(r for r in record if r.category is RuntimeWarning).message)
     assert 'max_steps=2' in message
     assert 'stopping_dmdt=0.01' in message
     assert 'max_dmdt=' in message

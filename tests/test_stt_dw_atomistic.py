@@ -109,13 +109,13 @@ def test_stt_dw_atomistic():
     relax_system(mesh)
 
     m0 = np.load('m0.npy')
-    m0.shape = (-1, 3)
+    m0 = m0.reshape(-1, 3)
     mx0 = np.average(m0[:, 2])
 
     excite_system(mesh)
 
     m1 = np.load('m1.npy')
-    m1.shape = (-1, 3)
+    m1 = m1.reshape(-1, 3)
     mx1 = np.average(m1[:, 2])
 
     mu_s = (1e-27 / mu0)

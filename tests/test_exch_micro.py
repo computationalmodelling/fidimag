@@ -88,7 +88,7 @@ def test_exch_1d(do_plot=False):
     # to leave every row as the [f_x, f_y, f_z] array
     # for every spin
     field = exch.compute_field()
-    field.shape = (-1, 3)
+    field = field.reshape(-1, 3)
 
     # We know that the field in x is always zero ( see the
     # analytical calculation at the beginning)

@@ -74,9 +74,9 @@ def relax_system(mesh):
 
 def plot_mz(nx=Rx*2,ny=Ry):
     m = np.load('m0.npy')
-    m.shape = (-1,3)
+    m = m.reshape(-1,3)
     mz = m[:,2]
-    mz.shape =(ny, nx)
+    mz = mz.reshape(ny, nx)
 
     plt.imshow(mz)
     plt.savefig('skx_mz.png')
@@ -84,9 +84,9 @@ def plot_mz(nx=Rx*2,ny=Ry):
 
 def do_fft(nx=Rx*2,ny=Ry, dx=1, dy=1):
     m = np.load('m0.npy')
-    m.shape = (-1,3)
+    m = m.reshape(-1,3)
     mz = m[:,2]
-    mz.shape =(ny, nx)
+    mz = mz.reshape(ny, nx)
     mz = np.transpose(mz)
     
     mzr = mz - np.average(mz)

@@ -31,7 +31,7 @@ def random_m(pos):
 def plot_f(mesh, field, mu_s_inv):
     fig = plt.figure(figsize=(6, 4))
 
-    field.shape = (3, -1)
+    field = field.reshape(3, -1)
 
     xs = range(121)
     fz = []

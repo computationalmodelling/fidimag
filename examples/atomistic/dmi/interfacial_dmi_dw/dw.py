@@ -63,14 +63,14 @@ def relax_system(mesh):
 
     mx, my, mz = analytical(xs, A=J/2.0, D=-D, K=K)
     mxyz = sim.spin.copy()
-    mxyz.shape = (3, -1)
+    mxyz = mxyz.reshape(3, -1)
 
     save_plot(xs, mxyz, mx, my, mz)
 
 
 def save_plot(xs, mxyz, mx, my, mz):
     fig = plt.figure()
-    mxyz.shape = (3, -1)
+    mxyz = mxyz.reshape(3, -1)
     plt.plot(xs, mxyz[0], '.', label='mx')
     plt.plot(xs, mxyz[1], '.', label='my')
     plt.plot(xs, mxyz[2], '.', label='mz')

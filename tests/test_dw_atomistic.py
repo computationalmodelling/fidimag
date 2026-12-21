@@ -79,7 +79,7 @@ def test_dw_dmi_atomistic(do_plot=False):
 
 def save_plot(xs, mxyz, mx, my, mz):
     fig = plt.figure()
-    mxyz.shape = (3, -1)
+    mxyz = mxyz.reshape(-1, 3).T
     plt.plot(xs, mxyz[0], '.', label='mx')
     plt.plot(xs, mxyz[1], '.', label='my')
     plt.plot(xs, mxyz[2], '.', label='mz')

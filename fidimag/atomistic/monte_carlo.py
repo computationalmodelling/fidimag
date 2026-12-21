@@ -83,11 +83,10 @@ class MonteCarlo:
 
         # TODO: carefully checking and requires to call set_mu first
 
-        self.spin.shape = (-1, 3)
-        for i in range(self.spin.shape[0]):
+        spin = self.spin.reshape(-1, 3)
+        for i in range(spin.shape[0]):
             if self._mu_s[i] == 0:
-                self.spin[i, :] = 0
-        self.spin.shape = (-1,)
+                spin[i, :] = 0
 
     def get_mu_s(self):
         return self._mu_s
@@ -104,10 +103,7 @@ class MonteCarlo:
     mu_s = property(get_mu_s, set_mu_s)
 
     def compute_average(self):
-        self.spin.shape = (-1, 3)
-        average = np.sum(self.spin, axis=0) / self.n_nonzero
-        self.spin.shape = (-1,)
-        return average
+        return np.sum(self.spin.reshape(-1, 3), axis=0) / self.n_nonzero
 
     def skyrmion_number(self):
         nx = self.mesh.nx

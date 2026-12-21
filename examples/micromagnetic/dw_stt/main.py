@@ -90,7 +90,7 @@ def deal_plot(_list, output_file):
 
         data = np.load(element[0])
 
-        data.shape = (3, -1)
+        data = data.reshape(3, -1)
 
         mx = data[comp[element[1]]]
 
@@ -123,7 +123,7 @@ def deal_plot_dynamics(spin, m_component='mz', output_file='output.pdf'):
     _all = []
     for i in range(500):
         data = np.load('dyn_npys/m_%d.npy' % i)
-        data.shape = (3, -1)
+        data = data.reshape(3, -1)
         _all.append(data[comp[m_component]][spin])
 
     plt.plot(_all, '--', label=m_component)

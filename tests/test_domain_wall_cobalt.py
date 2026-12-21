@@ -52,7 +52,7 @@ def compute_domain_wall_cobalt(end_time):
 @pytest.mark.slow
 def test_domain_wall_cobalt(end_time=1e-9):
     xs, m = compute_domain_wall_cobalt(end_time=end_time)
-    m.shape = (-1, 3)
+    m = m.reshape(-1, 3)
     mz = m[:, 2]
     # compare with analytical solution
     ref = [reference_mz(x) for x in xs]
@@ -74,7 +74,7 @@ def test_domain_wall_cobalt_fast():
 
 if __name__ == '__main__':
     xs, m = compute_domain_wall_cobalt(end_time=1e-9)
-    m.shape = (-1, 3)
+    m = m.reshape(-1, 3)
     mz = m[:, 2]
     ref = [reference_mz(x) for x in xs]
     print("max difference between simulation and reference: ", np.max(np.abs(mz - ref)))

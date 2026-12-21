@@ -292,9 +292,7 @@ def extract_data(mesh, ovf_file):
                 my[id_n] = ovf.get_mag(i, j, k, comp='y')
                 mz[id_n] = ovf.get_mag(i, j, k, comp='z')
 
-    m = np.array([mx, my, mz])
-    m.shape = (-1,)
-    return m
+    return np.array([mx, my, mz]).reshape(-1)
 
 
 def get_field(mesh,  field='Demag'):

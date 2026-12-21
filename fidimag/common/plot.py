@@ -164,7 +164,7 @@ def plot_micro(sim, component='all', filename=None, figsize=(10, 5),
     m = sim.spin.copy()
     # Number of spins in a layer
     n_layer = int(mesh.nx) * int(mesh.ny)
-    m.shape = (-1, 3)
+    m = m.reshape(-1, 3)
     mx = m[:, 0][layer*n_layer:(layer+1)*n_layer]
     my = m[:, 1][layer*n_layer:(layer+1)*n_layer]
     mz = m[:, 2][layer*n_layer:(layer+1)*n_layer]
@@ -376,7 +376,7 @@ def plot_atom_cub(sim, component='all', filename=None, figsize=(10, 5),
     m = sim.spin.copy()
     # Number of spins in a layer
     n_layer = int(mesh.nx) * int(mesh.ny)
-    m.shape = (-1, 3)
+    m = m.reshape(-1, 3)
     mx = m[:, 0][layer*n_layer:(layer+1)*n_layer]
     my = m[:, 1][layer*n_layer:(layer+1)*n_layer]
     mz = m[:, 2][layer*n_layer:(layer+1)*n_layer]
@@ -573,7 +573,7 @@ def plot_atom_hex(sim, component='all', filename=None, figsize=(10, 5),
     # n_layer = mesh.nz
 
     m = sim.spin.copy()
-    m.shape = (-1, 3)
+    m = m.reshape(-1, 3)
     # A hexagonal mesh is a single layer here, so there is no slice to take
     mx = m[:, 0]
     my = m[:, 1]

@@ -189,11 +189,10 @@ class NEBM_Geodesic(ChainMethodBase):
         of the band, for the 0th step of the algorithm.
         """
         # Energy of the images
-        self.band.shape = (self.n_images, -1)
+        band = self.band.reshape(self.n_images, -1)
         for i in range(self.n_images):
-            self.sim.set_m(self.band[i])
+            self.sim.set_m(band[i])
             self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
-        self.band.shape = (-1)
 
     def generate_initial_band(self, method='linear'):
         """
@@ -211,7 +210,7 @@ class NEBM_Geodesic(ChainMethodBase):
 
         # Every row will be an image of the band, i.e. the i-th row is
         # the i-t image
-        self.band.shape = (self.n_images, -1)
+        band = self.band.reshape(self.n_images, -1)
 
         # Indexes indicating the image number (position of the images) in the
         # band, for the specified initial images
@@ -230,10 +229,10 @@ class NEBM_Geodesic(ChainMethodBase):
             # change according to the number of interpolations. Accordingly,
             # we use the list with the indexes of the initial images
             self.sim.set_m(self.initial_images[i])
-            self.band[i_initial_images[i]] = np.copy(self.sim.spin)
+            band[i_initial_images[i]] = np.copy(self.sim.spin)
 
             self.sim.set_m(self.initial_images[i + 1])
-            self.band[i_initial_images[i + 1]] = np.copy(self.sim.spin)
+            band[i_initial_images[i + 1]] = np.copy(self.sim.spin)
 
             # interpolation is an array with *self.interpolations[i]* rows
             # We copy these rows to the corresponding images in the energy
@@ -241,8 +240,8 @@ class NEBM_Geodesic(ChainMethodBase):
             if self.interpolations[i] != 0:
                 if method == 'linear':
                     interpolation = linear_interpolation_spherical(
-                        cartesian2spherical(self.band[i_initial_images[i]]),
-                        cartesian2spherical(self.band[i_initial_images[i + 1]]),
+                        cartesian2spherical(band[i_initial_images[i]]),
+                        cartesian2spherical(band[i_initial_images[i + 1]]),
                         self.interpolations[i],
                         self.sim._pins
                         )
@@ -252,8 +251,8 @@ class NEBM_Geodesic(ChainMethodBase):
                                                         arr=interpolation)
                 elif method == 'rotation':
                     interpolation = interpolation_Rodrigues_rotation(
-                        self.band[i_initial_images[i]],
-                        self.band[i_initial_images[i + 1]],
+                        band[i_initial_images[i]],
+                        band[i_initial_images[i + 1]],
                         self.interpolations[i],
                         self.sim._pins
                         )
@@ -263,11 +262,8 @@ class NEBM_Geodesic(ChainMethodBase):
                                                     arr=interpolation)
 
                 # We then set the interpolated spins fields at once
-                self.band[i_initial_images[i] + 1:
-                          i_initial_images[i + 1]] = interpolation
-
-        # expand the energy band array
-        self.band.shape = (-1)
+                band[i_initial_images[i] + 1:
+                     i_initial_images[i + 1]] = interpolation
 
     def compute_effective_field_and_energy(self, y):
         """
@@ -284,8 +280,8 @@ class NEBM_Geodesic(ChainMethodBase):
             relaxation function.
         """
 
-        self.negH.shape = (self.n_images, -1)
-        y.shape = (self.n_images, -1)
+        negH = self.negH.reshape(self.n_images, -1)
+        y = y.reshape(self.n_images, -1)
 
         # Only update the extreme images
         for i in range(1, len(y) - 1):
@@ -297,10 +293,7 @@ class NEBM_Geodesic(ChainMethodBase):
             # energy (see SimBase.compute_effective_field_and_energy)
             self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
 
-            self.negH[i][:] = -self.sim.field
-
-        y.shape = (-1)
-        self.negH.shape = (-1)
+            negH[i][:] = -self.sim.field
 
     def compute_tangents(self, y):
         """

@@ -148,8 +148,7 @@ class SteepestDescent(MinimiserBase):
     def normalise_field(self, a):
         norm = np.sqrt(np.sum(a.reshape(-1, 3) ** 2, axis=1))
         norm_a = a.reshape(-1, 3) / norm[:, np.newaxis]
-        norm_a.shape = (-1,)
-        return norm_a
+        return norm_a.reshape(-1)
 
     def field_cross_product(self, a, b):
         aXb = np.cross(a.reshape(-1, 3), b.reshape(-1, 3))
@@ -162,30 +161,25 @@ class SteepestDescent(MinimiserBase):
 
         # ---------------------------------------------------------------------
 
-        self.mxH.shape = (-1, 3)
-        self.mxmxH.shape = (-1, 3)
-        self.spin.shape = (-1, 3)
+        mxH = self.mxH.reshape(-1, 3)
+        mxmxH = self.mxmxH.reshape(-1, 3)
+        spin = self.spin.reshape(-1, 3)
 
-        mxH_sq_norm = np.sum(self.mxH ** 2, axis=1)
+        mxH_sq_norm = np.sum(mxH ** 2, axis=1)
         factor_plus = 4 + (self.tau ** 2) * mxH_sq_norm
         factor_minus = 4 - (self.tau ** 2) * mxH_sq_norm
 
         # Compute: m[i+1] = ((4 - t^2 A^2) * m[i] - 4 * t * m[i] x m[i] x H) / (4 + t^2 A^2)
         # where "t = self.tau" is the time step and "A = m[i] x H"
-        new_spin = (factor_minus[:, np.newaxis] * self.spin
-                    - 4 * self.tau * self.mxmxH
+        new_spin = (factor_minus[:, np.newaxis] * spin
+                    - 4 * self.tau * mxmxH
                     # this term should be zero:
-                    # + (2 * (self.tau ** 2) * np.sum(self.mxH * self.spin, axis=1))[:, np.newaxis] * self.mxH
+                    # + (2 * (self.tau ** 2) * np.sum(mxH * spin, axis=1))[:, np.newaxis] * mxH
                     )
         new_spin = new_spin / factor_plus[:, np.newaxis]
 
-        self.mxH.shape = (-1,)
-        self.mxmxH.shape = (-1,)
-        self.spin.shape = (-1,)
-        new_spin.shape = (-1,)
-
         self.spin_last[:] = self.spin[:]
-        self.spin[:] = new_spin[:]
+        self.spin[:] = new_spin.reshape(-1)
         atom_clib.normalise_spin(self.spin, self._pins, self.n)
 
         # ---------------------------------------------------------------------

@@ -418,6 +418,8 @@ Version 4.0
   exists, read the state in the wrong layout, took missing neighbours for the
   last spin, and had a misplaced DMI term for the bonds along y. It is now
   tested against the spin waves of a chain
+* **NumPy 2.5**: arrays are reshaped into views instead of setting their
+  `shape`, which that version deprecates
 * **Fidimag imports without `six`**, which was used but not declared as a
   dependency, and `import fidimag` raises `ImportError` if the extensions
   cannot be loaded, instead of printing a message and carrying on

@@ -31,8 +31,8 @@ def compare_fields(v1, v2):
 
     # Reshape to get the arrays as matrices with [fxi, fyi, fzi]
     # as rows
-    v1.shape = (-1, 3)
-    v2.shape = (-1, 3)
+    v1 = v1.reshape(-1, 3)
+    v2 = v2.reshape(-1, 3)
 
     # Get the norm of the v1 field
     f = (v1[:, 0] ** 2 + v1[:, 1] ** 2 + v1[:, 2] ** 2) ** 0.5
@@ -55,8 +55,6 @@ def compare_fields(v1, v2):
     max1 = np.max(diff[:, 1] / f)
     max2 = np.max(diff[:, 2] / f)
 
-    v1.shape = (-1,)
-    v2.shape = (-1,)
 
     return max0, max1, max2
 

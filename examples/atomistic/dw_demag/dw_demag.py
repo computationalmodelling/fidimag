@@ -40,7 +40,7 @@ def relax_system(mesh):
 def save_plot():
     fig = plt.figure()
     data = np.load('m0.npy')
-    data.shape = (-1, 3)
+    data = data.reshape(-1, 3)
     print(data)
 
     plt.plot(data[:, 0], '-', label='Sx')

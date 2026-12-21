@@ -177,10 +177,9 @@ class HubertMinimiser(MinimiserBase):
         """ Normalize all spins
         WARNING: Pass spin by reference
         """
-        spin.shape = (-1, 3)
+        spin = spin.reshape(-1, 3)
         spin[self._pins == 0] /= np.linalg.norm(spin[self._pins == 0], axis=1)[:, None]
         # spin[self._pins > 0] = 0.
-        spin.shape = (-1)
 
     def _result(self, reason):
         """

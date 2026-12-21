@@ -15,7 +15,7 @@ def test_random_sphere(do_plot=False):
     mt19937.set_seed(123)
     spin = np.zeros(3 * 10000, dtype=np.float64)
     mt19937.fill_vector_uniform_sphere(spin, 10000)
-    spin.shape = (-1,3)
+    spin = spin.reshape(-1, 3)
     n = spin.shape[0]
     x = np.average([spin[i,0] for i in range(n) if spin[i,0]>0])
     y = np.average([spin[i,1] for i in range(n) if spin[i,1]>0])

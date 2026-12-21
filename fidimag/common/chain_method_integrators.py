@@ -98,9 +98,8 @@ class VerletIntegrator(BaseIntegrator):
         """
 
         f(t, y)
-        force_images = self.forces
-        force_images.shape = (self.n_images, -1)
-        y.shape = (self.n_images, -1)
+        force_images = self.forces.reshape(self.n_images, -1)
+        y_images = y.reshape(self.n_images, -1)
 
         inner = slice(1, self.n_images - 1)
 
@@ -125,14 +124,12 @@ class VerletIntegrator(BaseIntegrator):
 
         # Update coordinates using the (just projected) velocity, plus the
         # usual explicit half-step force term
-        y[inner] = (y[inner] + h * self.velocity[inner]
-                   + (h ** 2 / (2 * self.mass)) * force_images[inner])
+        y_images[inner] = (y_images[inner] + h * self.velocity[inner]
+                           + (h ** 2 / (2 * self.mass)) * force_images[inner])
 
         # Store the force for the next step's leapfrog velocity update
         self.forces_prev[:] = force_images
 
-        y.shape = (-1,)
-        force_images.shape = (-1,)
         normalise_spins(y)
         tp = t + h
         return tp
@@ -140,8 +137,7 @@ class VerletIntegrator(BaseIntegrator):
 
 def normalise_spins(y):
     # Normalise an array of spins y with 3 * N elements
-    y.shape = (-1, 3)
+    y = y.reshape(-1, 3)
     n = np.sqrt(y[:, 0] ** 2 + y[:, 1] ** 2 + y[:, 2] ** 2)
     fltr = n != 0.0
     y[fltr] = y[fltr] / n[:, np.newaxis][fltr]
-    y.shape = (-1,)

@@ -101,11 +101,10 @@ class SimBase:
         # Set the magnetisation/spin direction to (0, 0, 0) for sites
         # with no material, i.e. M_s = 0 or mu_s = 0
         # TODO: Check for atomistic and micromagnetic cases
-        self.spin.shape = (-1, 3)
-        for i in range(self.spin.shape[0]):
+        spin = self.spin.reshape(-1, 3)
+        for i in range(spin.shape[0]):
             if self._magnetisation[i] == 0:
-                self.spin[i, :] = 0
-        self.spin.shape = (-1,)
+                spin[i, :] = 0
 
         # Set the initial state for the Sundials integrator using the
         # spins array
@@ -306,10 +305,7 @@ class SimBase:
         Returns an array with the length of every spin in the mesh. The
         order is given by the mesh.coordinates order
         """
-        self.spin.shape = (-1, 3)
-        length = np.sqrt(np.sum(self.spin ** 2, axis=1))
-        self.spin.shape = (-1,)
-        return length
+        return np.sqrt(np.sum(self.spin.reshape(-1, 3) ** 2, axis=1))
 
     def compute_spin_error(self):
         length = self.spin_length() - 1.0
@@ -321,10 +317,7 @@ class SimBase:
         Compute the average values of the 3 components of the magnetisation
         vector field
         """
-        self.spin.shape = (-1, 3)
-        average = np.sum(self.spin, axis=0) / self.n_nonzero
-        self.spin.shape = (3 * self.n)
-        return average
+        return np.sum(self.spin.reshape(-1, 3), axis=0) / self.n_nonzero
 
     def compute_energy(self):
         """

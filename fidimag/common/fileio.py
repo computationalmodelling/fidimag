@@ -139,7 +139,7 @@ class DataReader:
         # for the case that only one line data
         if len(self.data) == self.data.size:
             assert self.data.size == len(headers) - 1
-            self.data.shape = (1, self.data.size)
+            self.data = self.data.reshape(1, -1)
         else:
             assert self.data.shape[1] == len(headers) - 1
 

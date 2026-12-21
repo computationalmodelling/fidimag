@@ -233,8 +233,8 @@ def interpolation_Rodrigues_rotation(y_initial, y_final, n, pins=None):
     # -------------------------------------------------------------------------
 
     # We will perform the calculations for every spin at once
-    y_initial.shape = (-1, 3)
-    y_final.shape = (-1, 3)
+    y_initial = y_initial.reshape(-1, 3)
+    y_final = y_final.reshape(-1, 3)
 
     # The cross products of corresponding spins in the initial and final images
     yi_cross_yf = np.cross(y_initial, y_final)
@@ -258,9 +258,6 @@ def interpolation_Rodrigues_rotation(y_initial, y_final, n, pins=None):
                   + rot_axis * np.sin(dangle)[:, np.newaxis]
                   ).reshape(-1)
         interpolations[i - 1][_filter] = interp[_filter]
-
-    y_initial.shape = (-1)
-    y_final.shape = (-1)
 
     return interpolations
 
