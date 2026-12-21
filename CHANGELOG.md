@@ -104,6 +104,17 @@ Version 4.0
 * New `tests/test_steepest_descent.py`, and a new documentation section on
   energy minimisation
 
+### Mean-field model
+
+* **New `cmf` driver for atomistic simulations** (#198): the classical
+  mean-field model of Hovorka and Sluckin (arXiv:2007.12777), which gives the
+  average of every spin at a temperature. `sim.driver.minimise(T=...)` iterates
+  to a self-consistent solution, with linear or Anderson mixing. Single-ion
+  anisotropies are refused, as the average of a spin in one is not along its
+  field. It is tested against analytical results and the published skyrmion
+  states of Fe3GeTe2 (Birch et al., Nat. Commun. 13, 3035), and there is a
+  section in the documentation
+
 ### Time integration
 
 * **The integrator names now say what they run.** `sundials` named the suite
@@ -493,9 +504,6 @@ Version 4.0
   minimisers. The steepest descent ones show the difference plainly: the one
   dimensional relaxation goes from 711 steps to 176, and the two dimensional
   one from not converging in 6000 steps to converging in 192
-
-Version 3.0
------------
 
 ### Build System Modernization
 
