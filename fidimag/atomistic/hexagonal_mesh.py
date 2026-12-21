@@ -37,6 +37,11 @@ the repeated cell has the sides::
     DIAGONAL    (nx a, 0)  and  (ny a / 2, ny a sqrt(3) / 2)     a parallelogram
     SQUARE      (nx a, 0)  and  (0,        ny a sqrt(3) / 2)     a rectangle
 
+Both are used for the triangular lattice, see Ziff, Finch and Adamchik, PRL 79,
+3447 (1997), who call the boundary of the first one helical or twisted, as going
+through the top edge shifts the position by ny / 2 sites along x, and the second
+one a normal torus. In both of them every site has its six neighbours.
+
 The rows of the SQUARE case alternate, so with periodicity in y it needs an even
 number of them. For example, in the DIAGONAL case the site below 0 to the left
 (south-west) is 6, and the one to the right (south-east) is 7.
