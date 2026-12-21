@@ -13,7 +13,6 @@ help:
 	@echo ""
 	@echo "Build:"
 	@echo "  make build          Build fidimag using uv (recommended)"
-	@echo "  make build-old      Build using old setup.py (deprecated)"
 	@echo "  make clean          Clean all build artifacts"
 	@echo ""
 	@echo "Testing:"
@@ -43,12 +42,15 @@ help:
 build:
 	uv sync --reinstall-package fidimag
 
-build-old:
-	# Old setup.py-based build (deprecated)
-	${PYTHON} setup.py build_ext --inplace -j2
-
 clean:
-	bash clean_cython_files.sh
+	rm -rf build
+	# Left in the source tree by the setup.py of the versions before 4.0
+	rm -f fidimag/extensions/*.so
+	rm -f fidimag/atomistic/lib/clib.c fidimag/common/lib/common_clib.c
+	rm -f fidimag/common/dipolar/dipolar.c fidimag/common/neb/neb_clib.c
+	rm -f fidimag/common/neb_method/*clib.c fidimag/common/sundials/cvode.c
+	rm -f fidimag/micro/lib/baryakhtar/baryakhtar_clib.c fidimag/micro/lib/micro_clib.c
+	rm -f fidimag/user/example/example.c
 
 docker:
 	docker build -t fidimag -f ./docker/travis/Dockerfile .

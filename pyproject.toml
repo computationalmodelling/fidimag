@@ -50,9 +50,6 @@ classifiers = [
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -80,8 +77,7 @@ dev = [
 ]
 docs = [
     # Same set that doc/environment.yml installs for Read the Docs, but left
-    # unpinned: the versions pinned there need Python >= 3.12, while this
-    # project still supports 3.9
+    # unpinned
     "sphinx",
     "nbsphinx",
     "pydata-sphinx-theme",
@@ -139,6 +135,10 @@ CMAKE_BUILD_TYPE = "Release"
 [tool.scikit-build.sdist]
 include = [
     "CMakeLists.txt",
+    # .gitignore has *.txt, so these are left out unless they are named
+    "LICENSE.txt",
+    "fidimag/common/dipolar/license.txt",
+    "examples/micromagnetic/std4/oommf.txt",
     "cmake/*.cmake",
     "fidimag/**/*.pyx",
     "fidimag/**/*.pxd",

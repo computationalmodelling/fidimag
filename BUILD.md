@@ -239,7 +239,7 @@ CMAKE_GENERATOR="Unix Makefiles" uv sync
 **Solution**: Clean old generated files:
 
 ```bash
-bash clean_cython_files.sh
+make clean
 uv sync --reinstall-package fidimag
 ```
 
@@ -348,7 +348,7 @@ If you're migrating from an older fidimag version that used `setup.py`:
 
 1. **Remove old build artifacts**:
    ```bash
-   bash clean_cython_files.sh
+   make clean
    ```
 
 2. **Uninstall old fidimag**:

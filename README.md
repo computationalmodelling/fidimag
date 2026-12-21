@@ -42,7 +42,7 @@ uv --project /path/to/fidimag run python myscript.py
 
 For detailed installation instructions and troubleshooting, see:
 - **Build documentation**: [BUILD.md](BUILD.md)
-- **Migration guide**: [MIGRATION.md](MIGRATION.md)
+- **Migration from `setup.py`**: [see the build documentation](BUILD.md#migration-from-setuppy)
 - **Online docs**: [https://fidimag.readthedocs.io/en/latest/install.html](https://fidimag.readthedocs.io/en/latest/install.html)
 
 ### Features
