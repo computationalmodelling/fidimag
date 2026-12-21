@@ -216,7 +216,8 @@ def test_pinned_spins_do_not_move():
     assert np.array_equal(sim.spin[pinned], before[pinned])
 
 
-@pytest.mark.parametrize('kwargs', [dict(T=-1), dict(T=1, mixing=0), dict(T=1, mixing=1.5), dict(T=1, history=33)])
+@pytest.mark.parametrize('kwargs', [dict(T=-1), dict(T=1, mixing=0), dict(T=1, mixing=1.5), dict(T=1, history=33),
+                                    dict(T=1, max_steps=0)])
 def test_wrong_arguments_are_refused(kwargs):
     with pytest.raises(ValueError):
         ferromagnet().driver.minimise(**kwargs)

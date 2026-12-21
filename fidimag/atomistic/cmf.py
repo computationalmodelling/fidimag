@@ -117,7 +117,8 @@ class ClassicalMeanField(MinimiserBase):
         each step (1 is the plain iteration, smaller values are more robust).
         With `history` > 0 Anderson mixing is used, which combines the last
         `history` iterates (up to 32) and often needs far fewer steps, in
-        particular close to T_c.
+        particular close to T_c. It can stall in a textured state, such as
+        stripes or skyrmions, where the plain iteration (`history=0`) is safer.
 
         Returns a `CMFResult`; it does not raise if the iteration did not
         converge in `max_steps`.
@@ -129,6 +130,8 @@ class ClassicalMeanField(MinimiserBase):
             raise ValueError("mixing has to be in (0, 1], not {}".format(mixing))
         if history < 0 or history > 32:
             raise ValueError("history has to be between 0 and 32")
+        if max_steps < 1:
+            raise ValueError("max_steps has to be at least 1, not {}".format(max_steps))
         self._check_interactions()
         self.T = T
 
