@@ -104,9 +104,10 @@ class Sim(SimBase):
         # fixed here, since the mesh does not change within a Sim
         if isinstance(self.driver, (hubert_minimiser.HubertMinimiser,
                                     steepest_descent.SteepestDescent)):
+            self.driver.cell_volume = (self.mesh.dx * self.mesh.dy * self.mesh.dz *
+                                       self.mesh.unit_length ** 3)
             self.driver.moment_factor = (fidimag.common.constant.mu_0 *
-                                         self.mesh.dx * self.mesh.dy * self.mesh.dz *
-                                         self.mesh.unit_length ** 3)
+                                         self.driver.cell_volume)
 
         # Some references to functions in the corresponding driver classes
         # that can be accessed through the Simulation class

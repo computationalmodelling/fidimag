@@ -57,24 +57,29 @@ ATOM = [
 ]
 
 
+def _per_cell(obj):
+    """Micromagnetic classes keep a density, atomistic ones an energy."""
+    return obj.energy_density if hasattr(obj, 'energy_density') else obj.energy
+
+
 def _two_calls(sim):
     sim.compute_effective_field(0)
     field = sim.field.copy()
     energy = sim.compute_energy()
-    per_cell = [obj.energy.copy() for obj in sim.interactions]
+    per_cell = [_per_cell(obj).copy() for obj in sim.interactions]
     return field, energy, per_cell
 
 
 def _one_pass(sim):
     energy = sim.compute_effective_field_and_energy(0)
-    per_cell = [obj.energy.copy() for obj in sim.interactions]
+    per_cell = [_per_cell(obj).copy() for obj in sim.interactions]
     return sim.field.copy(), energy, per_cell
 
 
 def _assert_same(sim):
     field, energy, per_cell = _two_calls(sim)
     # Twice, to catch anything that only gives the right answer on its first
-    # call (the energy arrays are scaled in place)
+    # call
     for _ in range(2):
         field_1, energy_1, per_cell_1 = _one_pass(sim)
         assert np.allclose(field_1, field, rtol=1e-13, atol=0)

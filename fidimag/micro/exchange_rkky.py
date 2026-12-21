@@ -49,7 +49,7 @@ class ExchangeRKKY(Energy):
 
         micro_clib.compute_exchange_field_micro_rkky(m,
                                                 self.field,
-                                                self.energy,
+                                                self.energy_density,
                                                 self.Ms_inv,
                                                 self.sigma,
                                                 self.nx,

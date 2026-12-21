@@ -41,9 +41,6 @@ class SimpleDemag(Energy):
         without computing it again: see `Energy.energy_from_field`
         """
         sf = -0.5 * self.field * self.spin * mu_0
-        energy_density = np.sum(sf.reshape(-1, 3), axis=1) * self.Ms
+        self.energy_density[:] = np.sum(sf.reshape(-1, 3), axis=1) * self.Ms
 
-        self.energy[:] = energy_density * self.dxyz
-        self.total_energy = np.sum(self.energy)
-
-        return self.total_energy
+        return super().energy_from_field()

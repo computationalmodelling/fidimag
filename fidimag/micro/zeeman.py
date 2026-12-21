@@ -110,11 +110,9 @@ class Zeeman(Energy):
         mH = np.einsum('ij,ij->i', self.field.reshape(-1, 3),
                        self.spin.reshape(-1, 3))
 
-        # Per cell energy and its sum, the convention of the base class
-        self.energy[:] = -mu_0 * mH * self.Ms * self.dxyz
-        self.total_energy = np.sum(self.energy)
+        self.energy_density[:] = -mu_0 * mH * self.Ms
 
-        return self.total_energy
+        return super().energy_from_field()
 
 
 class TimeZeeman(Zeeman):
