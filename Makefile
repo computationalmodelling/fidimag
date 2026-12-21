@@ -134,7 +134,7 @@ test-ipynb: create-dirs
 	cd doc/user_guide/ipynb && ${PYTEST} . -v --nbval --nbval-current-env --nbval-sanitize-with sanitize_file --junitxml=$(PROJECT_DIR)/test-reports/junit/test-ipynb-pytest.xml
 
 test-oommf:
-	${PYTEST} -v -m "oommf"
+	${PYTEST} -v -m "run_oommf"
 
 create-dirs:
 	mkdir -p test-reports/junit
