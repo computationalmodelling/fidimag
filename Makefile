@@ -131,7 +131,7 @@ test-quick:
 
 
 test-ipynb: create-dirs
-	cd doc/ipynb && ${PYTEST} . -v --current-env --nbval --sanitize-with sanitize_file --junitxml=$(PROJECT_DIR)/test-reports/junit/test-ipynb-pytest.xml
+	cd doc/user_guide/ipynb && ${PYTEST} . -v --nbval --nbval-current-env --nbval-sanitize-with sanitize_file --junitxml=$(PROJECT_DIR)/test-reports/junit/test-ipynb-pytest.xml
 
 test-oommf:
 	${PYTEST} -v -m "oommf"

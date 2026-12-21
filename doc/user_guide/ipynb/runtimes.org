@@ -2,7 +2,7 @@
 
 To see which tests run long:
 
-cd doc/ipynb && py.test . -v --nbval --duration=10 --sanitize-with sanitize_file
+cd doc/user_guide/ipynb && py.test . -v --nbval --duration=10 --nbval-sanitize-with sanitize_file
 
 ========================== slowest 10 test durations ===========================
 17209.34s call     doc/ipynb/isolated_skyrmion.ipynb::Cell 13

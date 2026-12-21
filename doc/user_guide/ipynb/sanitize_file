@@ -2,3 +2,17 @@
 regex: \<(matplotlib|Figure).*
 replace: MATPLOTLIB-FIGURE
 
+The torque at which a minimiser stops, and the number of evaluations it takes,
+are noisy (convergence, the reason for stopping and the energy are still compared):
+[minimiser_torque_log]
+regex: (Average torque length .* = )\S+
+replace: \1NUMBER
+
+[minimiser_result]
+regex: ((?:n_evaluations|max_torque|mean_torque)=)[^,)]+
+replace: \1NUMBER
+
+Decimals after the sixth depend on the machine and on the number of threads:
+[decimals]
+regex: (\d\.\d{6})\d+
+replace: \1
