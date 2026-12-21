@@ -21,3 +21,4 @@ User Guide
    ipynb/standard_problem_4
    ipynb/steepest_descent_atomistic
    ipynb/hubert_minimiser_atomistic
+   ipynb/mean-field-chiral-magnet

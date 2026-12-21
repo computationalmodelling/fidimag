@@ -48,7 +48,9 @@ The driver is ``cmf``, for the atomistic simulations::
     result = sim.driver.minimise(T=10, mixing=0.5)
 
 To follow a hysteresis curve, change the field or the temperature and call
-``minimise`` again, which starts from the last solution.
+``minimise`` again, which starts from the last solution. The notebook
+:doc:`../user_guide/ipynb/mean-field-chiral-magnet` does this for a chiral magnet,
+and compares the states it reaches.
 
 There are a few things to take into account:
 

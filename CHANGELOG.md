@@ -113,7 +113,8 @@ Version 4.0
   anisotropies are refused, as the average of a spin in one is not along its
   field. It is tested against analytical results and the published skyrmion
   states of Fe3GeTe2 (Birch et al., Nat. Commun. 13, 3035), and there is a
-  section in the documentation
+  section in the documentation and a notebook, on cooling a chiral magnet with
+  and without a field
 
 ### Time integration
 
