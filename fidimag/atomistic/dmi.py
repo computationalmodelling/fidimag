@@ -140,7 +140,6 @@ class DMI(Energy):
                         self._D[i, :] = value[:]
                     else:
                         raise Exception('The given spatial function for D is not acceptable!')
-            print(self._D.shape)
 
     def compute_field(self, t=0, spin=None):
 
