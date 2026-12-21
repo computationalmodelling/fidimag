@@ -337,6 +337,42 @@ class SimBase:
 
         return energy
 
+    def compute_effective_field_and_energy(self, t=0):
+        """
+        Compute the effective field, into `self.field`, and return the total
+        energy, computing the field of every interaction once
+
+        Calling `compute_effective_field` and then `compute_energy` computes
+        every field twice, since each interaction's `compute_energy` computes
+        its field again. This method takes the energy of each interaction
+        from the field it has just computed (`energy_from_field`), which
+        halves the cost for callers that need both at every step, such as
+        the loop over the images in the chain methods (NEBM and the string
+        method). An interaction without `energy_from_field` falls back to
+        `compute_energy`.
+
+        Parameters
+        ----------
+        t
+            Time at which the fields are computed
+
+        Returns
+        -------
+        float
+            The total energy, as `compute_energy` returns it
+        """
+        self.field[:] = 0
+        energy = 0
+
+        for obj in self.interactions:
+            self.field += obj.compute_field(t)
+            if hasattr(obj, 'energy_from_field'):
+                energy += obj.energy_from_field()
+            else:
+                energy += obj.compute_energy()
+
+        return energy
+
     def get_field_array(self, interaction):
         """
         Returns the field array corresponding to the interaction given:

@@ -801,10 +801,12 @@ energy differences against the best state so far,
     work_etemp.Accum((stenergy[j] - sbenergy[j]));
 
 The comment nearby attributes the analysis to notes from 2002. Fidimag could
-not do this until its interaction classes were made to agree on what
-``energy`` means: it was an energy density in most of the micromagnetic ones,
+not do this until its interaction classes were made to agree on what their per
+cell array means: it was an energy density in most of the micromagnetic ones,
 already weighted in ``micro/demag.py``, and never written at all by
-``micro/zeeman.py``.
+``micro/zeeman.py``. It is now a density, ``energy_density``, in all the
+micromagnetic classes, which the minimiser multiplies by the cell volume, and
+the energy of each site, ``energy``, in the atomistic ones.
 
 OOMMF is also more careful than Fidimag is. It
 accumulates in extended precision rather than in doubles, it carries an error

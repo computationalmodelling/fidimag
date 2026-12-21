@@ -122,12 +122,17 @@ class Demag(Energy):
     def compute_energy(self):
 
         self.compute_field()
+        return self.energy_from_field()
+
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
         self.demag.compute_energy(self.spin, self.Ms,
-                                  self.field, self.energy)
+                                  self.field, self.energy_density)
 
-        # The C routine fills `energy` per cell as a density; the cell volume
-        # and mu_0 bring it to the convention of the base class
-        self.energy *= mu_0 * self.dxyz
-        self.total_energy = np.sum(self.energy)
+        # The C routine leaves out mu_0
+        self.energy_density *= mu_0
 
-        return self.total_energy
+        return super().energy_from_field()

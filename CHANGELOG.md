@@ -166,6 +166,19 @@ Version 4.0
   a precessing macrospin and that the projection conserves the spin length
   better at the same cost
 
+### NEBM and the string method
+
+* **The field of every interaction is computed once per image**, instead of
+  twice. The loop over the images asked for the effective field and then for
+  the energy, and each interaction's `compute_energy` computes its field
+  again. `SimBase.compute_effective_field_and_energy` takes the energies from
+  the fields it has just computed, through a new `energy_from_field` method
+  of the interaction classes; `compute_energy` itself is unchanged. Measured
+  on a thin film with exchange, DMI, anisotropy and Zeeman, the right hand
+  side is around 20 to 35 % faster, with the same energies and forces. An
+  interaction class of your own keeps working without `energy_from_field`,
+  and gains from defining it
+
 ### Demagnetising field
 
 * **Faster FFT demag**: the `O(N)` glue loops around the FFTs are now
@@ -248,17 +261,21 @@ Version 4.0
   minimiser at all. Results of atomistic minimisation with either class will
   change. Time integration was never affected, since it builds the field from
   `compute_field` and never asks for an energy
-* **Per cell energies now mean the same thing in every interaction.**
-  `energy[i]` is the energy of cell or site `i` in joules and `total_energy`
-  is their sum, in both the micromagnetic and the atomistic classes. It used
-  to be an energy density in most of the micromagnetic ones, an already
+* **Per cell energies now mean the same thing in every interaction.** The
+  micromagnetic classes keep the energy density of each cell, in J / m^3, in
+  `energy_density`, and `total_energy` is its sum times the cell volume. This
+  array was called `energy`, and it was a density in most classes, an already
   weighted energy in `micro/demag.py`, and nothing at all in
-  `micro/zeeman.py`, which never wrote to the array; `SimpleDemag` returned
-  the array in place of a total and scaled it by a `mesh.cellsize` that does
-  not exist, so any call raised. Both `Zeeman` classes and `DemagHexagonal`
-  reimplemented the base class setup by hand, which is how they drifted, and
-  now inherit it. `Relaxation` reports zero rather than nothing. No energy
-  that was previously correct has changed value
+  `micro/zeeman.py`, which never wrote to it. Scripts that read `energy` from
+  a micromagnetic interaction, and classes of your own that write to it, have
+  to use `energy_density`. In the atomistic classes, which have no cell
+  volume, `energy[i]` is the energy of site `i` in joules and `total_energy`
+  is their sum. `SimpleDemag` returned the array in place of a total and
+  scaled it by a `mesh.cellsize` that does not exist, so any call raised.
+  Both `Zeeman` classes and `DemagHexagonal` reimplemented the base class
+  setup by hand, which is how they drifted, and now inherit it. `Relaxation`
+  reports zero rather than nothing. No total energy that was previously
+  correct has changed value
 * **The OOMMF comparison tests run again.** The file was named
   `tes_oommf.py`, so pytest never collected it and it had drifted: `DMI` had
   been renamed to take `dmi_type`, the harness wrote its MIF scripts and OOMMF

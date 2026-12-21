@@ -97,6 +97,13 @@ class Demag(Energy):
         # field at the current spins. The drivers also read `field` straight
         # after asking for the energy
         self.compute_field()
+        return self.energy_from_field()
+
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
         self.demag.compute_energy(
             self.spin, self.mu_s_scale, self.field, self.energy)
 
@@ -207,7 +214,13 @@ class DemagFMM(Energy):
         # Demag class, so that compute_field stays free of this cost on the
         # integrator hot path.
         self.compute_field()
+        return self.energy_from_field()
 
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
         m = self.spin
         # Per-site energy density, same convention as DemagFull (demag_full.c):
         # E_i = -(mu_s_i / 2) * m_i . H_i , the 1/2 avoiding double counting.

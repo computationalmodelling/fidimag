@@ -139,6 +139,10 @@ class HubertMinimiser(MinimiserBase):
         # mu_0 * cell volume in micromagnetics (set by the micromagnetic Sim),
         # 1 in the atomistic case, where w_i = mu_s_i
         self.moment_factor = 1.
+        # Turns the `energy_density` of the micromagnetic interactions into
+        # the energy of each cell (set by the micromagnetic Sim). The
+        # atomistic interactions give the energy of each site directly
+        self.cell_volume = 1.
 
     # def run_step(self):
     #     self.spin_last[:] = self.spin[:]
@@ -161,9 +165,12 @@ class HubertMinimiser(MinimiserBase):
         for obj in self.interactions:
             obj.compute_energy()  # Using self.spin, and
             self.field += obj.field[:]
-            # `energy` is the energy of each site in every interaction class,
-            # so the contributions add directly
-            self.cellE += obj.energy / self.energyScale
+            # Energy of each site in joules, so that `cellE` sums to `totalE`
+            if hasattr(obj, 'energy_density'):
+                site_energy = obj.energy_density * self.cell_volume
+            else:
+                site_energy = obj.energy
+            self.cellE += site_energy / self.energyScale
             self.totalE += obj.total_energy / self.energyScale
 
     def _normalise_spin(self, spin):

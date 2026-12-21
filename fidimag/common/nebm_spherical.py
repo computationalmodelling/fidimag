@@ -168,8 +168,7 @@ class NEBM_Spherical(ChainMethodBase):
         self.band = self.band.reshape(self.n_images, -1)
         for i in range(self.n_images):
             self.sim.set_m(spherical2cartesian(self.band[i]))
-            self.sim.compute_effective_field(t=0)
-            self.energies[i] = self.sim.compute_energy()
+            self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
         self.band = self.band.reshape(-1)
 
     def generate_initial_band(self):
@@ -245,7 +244,9 @@ class NEBM_Spherical(ChainMethodBase):
             # elif self.coordinates == 'Cartesian':
             #     self.sim.set_m(self.band[i])
 
-            self.sim.compute_effective_field(t=0)
+            # One field computation per image gives both the field and the
+            # energy (see SimBase.compute_effective_field_and_energy)
+            self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
 
             self.negH[i][:] = energygradient2spherical(self.sim.field,
                                                             y[i]
@@ -254,8 +255,6 @@ class NEBM_Spherical(ChainMethodBase):
             self.negH[i][~self._material] = 0.0
             # elif self.coordinates == 'Cartesian':
             #     self.H_eff[i][:] = self.sim.spin
-
-            self.energies[i] = self.sim.compute_energy()
 
         y = y.reshape(-1)
         self.negH = self.negH.reshape(-1)
