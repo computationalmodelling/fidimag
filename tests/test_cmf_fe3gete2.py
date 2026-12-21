@@ -21,7 +21,6 @@ from fidimag.atomistic.hexagonal_mesh import HexagonalMesh
 
 kB, MU = const.k_B, const.mu_B
 N = 30
-ROW = np.sqrt(3) / 2
 
 
 class DipolarAndAnisotropy(Energy):
@@ -44,20 +43,13 @@ class DipolarAndAnisotropy(Energy):
 
 
 def fe3gete2(h, K, J=0.7, D=0.2, Jdip=0.35):
-    # The periodic cell of the paper is a rectangle, with every second row shifted by half a site
-    j, i = np.divmod(np.arange(N * N), N)
-    x = np.stack([i + 0.5 * (j % 2), ROW * j, 0 * i], axis=1)
-    cell = np.array([N, ROW * N, 1])
-    r = x[None] - x[:, None]
+    # The periodic cell of the paper is a rectangle
+    mesh = HexagonalMesh(0.5, N, N, alignment='square', periodicity=(True, True))
+    cell = np.array([N, np.sqrt(3) / 2 * N, 1])
+    r = mesh.coordinates[None] - mesh.coordinates[:, None]
     r -= cell * np.rint(r / cell)
     d = np.linalg.norm(r, axis=-1)
     np.fill_diagonal(d, np.inf)
-
-    mesh = HexagonalMesh(0.5, N, N, periodicity=(True, True))
-    mesh.coordinates = x
-    bonds = [(1, 0, 0), (-1, 0, 0), (0.5, ROW, 0), (-0.5, -ROW, 0), (-0.5, ROW, 0), (0.5, -ROW, 0)]
-    mesh.neighbours = np.stack([np.linalg.norm(r - b, axis=-1).argmin(axis=1)
-                                for b in bonds], axis=1).astype(np.int32)
 
     d3 = d[..., None, None]
     tensor = Jdip * (3 * r[..., None] * r[..., None, :] / d3 ** 5 - np.eye(3) / d3 ** 3)
@@ -87,8 +79,10 @@ def skyrmion_number(m, neighbours):
 def published():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cmf_fe3gete2.npz')
     with np.load(path) as data:
-        before, m = data['m'].astype(float)
-        return before, m, fe3gete2(data['h'][1], data['K'].astype(float))
+        # The odd rows of the paper are shifted to the right, here the even ones:
+        # moving the state up by a row, through the boundary, gives the same one
+        before, m = np.roll(data['m'].astype(float), N, axis=1)
+        return before, m, fe3gete2(data['h'][1], np.roll(data['K'].astype(float), N))
 
 
 def test_the_published_state_solves_the_mean_field_equations(published):
