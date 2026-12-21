@@ -14,7 +14,7 @@ name = "fidimag"
 version = "4.0"
 description = "Finite Difference Atomistic and Micromagnetic Simulation Package"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.12"
 license = {text = "BSD-2-Clause"}
 
 authors = [
@@ -198,7 +198,7 @@ markers = [
 # names of this code readable without wrapping every expression.
 [tool.ruff]
 line-length = 110
-target-version = "py39"
+target-version = "py312"
 extend-exclude = ["doc/build", "sandbox", "dev"]
 
 [tool.ruff.lint]

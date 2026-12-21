@@ -487,6 +487,8 @@ Version 3.0
 #### Key Changes
 
 * **Build Backend**: Migrated from setuptools to scikit-build-core + CMake
+* **Python 3.12 or later is required.** Fidimag 3.9 asked for 3.14. The tests
+  run on 3.12, 3.13 and 3.14
 * **Package Manager**: Now using `uv` with lock files (`uv.lock`) for reproducible builds
 * **Cython Code Generation**: Now generates files out-of-source in `build/` directory instead of in-place
 * **Configuration**: Moved from `setup.py` to declarative `pyproject.toml` + `CMakeLists.txt`
