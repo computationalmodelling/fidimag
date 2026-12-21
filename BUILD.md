@@ -6,7 +6,7 @@ This guide covers building Fidimag from source using the modern build system (sc
 
 ### Prerequisites
 
-- Python 3.9+ (Python 3.14 recommended)
+- Python 3.12+ (Python 3.14 recommended)
 - CMake 3.18+
 - C compiler (GCC 11+ or Clang 13+)
 - OpenMP support
