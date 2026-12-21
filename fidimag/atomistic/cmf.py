@@ -38,7 +38,7 @@ class ClassicalMeanField(MinimiserBase):
 
     Each spin is treated as a classical spin of unit length and moment
     mu_s in the field of the average of its neighbours. For a spin in the
-    effective field B the thermal average is
+    effective field B the thermal average is::
 
         <S> = L(x) B / |B|,    x = mu_s |B| / (k_B T),    L(x) = coth(x) - 1/x
 
@@ -47,7 +47,7 @@ class ClassicalMeanField(MinimiserBase):
     linear in a spin (exchange, DMI, Zeeman, dipolar) is included. The spins of
     the simulation become the average spins, whose length is at most 1 and
     shrinks as the temperature goes up, and `minimise` finds the self-consistent
-    solution by iterating
+    solution by iterating::
 
         S <- S + mixing * (target(S) - S)
 
