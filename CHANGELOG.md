@@ -337,6 +337,7 @@ Version 4.0
   unchanged, and non-periodic meshes are unaffected. The repository's own
   `test_hexagonal_mesh_creation_periodic_x`, marked `xfail` as unsupported,
   now passes and the marker is removed
+* **The string method with CVODE spaces its images along the band the integrator returned**, not along CVODE's last trial state
 
 ### Removals
 
