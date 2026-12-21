@@ -93,13 +93,25 @@ class Zeeman(Energy):
         return np.array([np.average(hx), np.average(hy), np.average(hz)])
 
     def compute_energy(self):
+        # The field is not computed again: TimeZeeman keeps the field of the
+        # time it was last evaluated at, which compute_field() would reset to
+        # t = 0
+        return self.energy_from_field()
 
-        sf = self.field * self.spin * mu_0
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
 
-        energy_density = -np.sum(sf.reshape(-1, 3), axis=1) * self.Ms
+        # m . H per cell. einsum rather than np.sum(..., axis=1) over rows of
+        # three, which is several times slower and dominated the energy of
+        # the NEBM images
+        mH = np.einsum('ij,ij->i', self.field.reshape(-1, 3),
+                       self.spin.reshape(-1, 3))
 
         # Per cell energy and its sum, the convention of the base class
-        self.energy[:] = energy_density * self.dxyz
+        self.energy[:] = -mu_0 * mH * self.Ms * self.dxyz
         self.total_energy = np.sum(self.energy)
 
         return self.total_energy

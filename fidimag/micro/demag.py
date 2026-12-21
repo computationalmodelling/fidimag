@@ -122,6 +122,13 @@ class Demag(Energy):
     def compute_energy(self):
 
         self.compute_field()
+        return self.energy_from_field()
+
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
         self.demag.compute_energy(self.spin, self.Ms,
                                   self.field, self.energy)
 

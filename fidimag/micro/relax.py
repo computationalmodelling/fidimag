@@ -43,6 +43,9 @@ class Relaxation:
         return self.field
 
     def compute_energy(self):
+        return self.energy_from_field()
+
+    def energy_from_field(self):
         # Not an energy term: this relaxes |m| towards Ms and contributes
         # nothing to the energy. The attributes follow the same convention as
         # the interaction classes

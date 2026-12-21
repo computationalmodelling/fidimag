@@ -66,6 +66,23 @@ class Energy:
         # compute_field again
         self.compute_field()
 
+        return self.energy_from_field()
+
+    def energy_from_field(self):
+        """
+        Energy of the whole system, and of every site, from the field that
+        the last call to `compute_field` left
+
+        Does what `compute_energy` does without computing the field again,
+        for a caller that has just computed it, such as
+        `SimBase.compute_effective_field_and_energy`. It has to follow a call
+        to `compute_field` at the current spins.
+
+        Returns
+        -------
+        float
+            `self.total_energy`
+        """
         self.total_energy = np.sum(self.energy)
 
         return self.total_energy

@@ -83,10 +83,21 @@ class Zeeman(Energy):
         return np.array([np.average(hx), np.average(hy), np.average(hz)])
 
     def compute_energy(self):
+        # The field is not computed again: TimeZeeman keeps the field of the
+        # time it was last evaluated at, which compute_field() would reset to
+        # t = 0
+        return self.energy_from_field()
 
-        sf = self.field * self.spin
-        energy_density = -np.sum(sf.reshape(-1, 3), axis=1) * self.mu_s
-        self.energy[:] = energy_density
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
+
+        # m . H per site (einsum: see the micromagnetic Zeeman)
+        mH = np.einsum('ij,ij->i', self.field.reshape(-1, 3),
+                       self.spin.reshape(-1, 3))
+        self.energy[:] = -mH * self.mu_s
         self.total_energy = np.sum(self.energy)
 
         return self.total_energy

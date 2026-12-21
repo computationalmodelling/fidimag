@@ -192,8 +192,7 @@ class NEBM_Geodesic(ChainMethodBase):
         self.band.shape = (self.n_images, -1)
         for i in range(self.n_images):
             self.sim.set_m(self.band[i])
-            self.sim.compute_effective_field(t=0)
-            self.energies[i] = self.sim.compute_energy()
+            self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
         self.band.shape = (-1)
 
     def generate_initial_band(self, method='linear'):
@@ -294,11 +293,11 @@ class NEBM_Geodesic(ChainMethodBase):
             # self.sim.set_m(y[i])  # -> memory leak if sim has a driver
             self.sim.spin[:] = y[i]
 
-            self.sim.compute_effective_field(t=0)
+            # One field computation per image gives both the field and the
+            # energy (see SimBase.compute_effective_field_and_energy)
+            self.energies[i] = self.sim.compute_effective_field_and_energy(t=0)
 
             self.negH[i][:] = -self.sim.field
-
-            self.energies[i] = self.sim.compute_energy()
 
         y.shape = (-1)
         self.negH.shape = (-1)

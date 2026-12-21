@@ -33,7 +33,13 @@ class SimpleDemag(Energy):
 
     def compute_energy(self):
         self.compute_field()
+        return self.energy_from_field()
 
+    def energy_from_field(self):
+        """
+        Energy from the field that the last call to `compute_field` left,
+        without computing it again: see `Energy.energy_from_field`
+        """
         sf = -0.5 * self.field * self.spin * mu_0
         energy_density = np.sum(sf.reshape(-1, 3), axis=1) * self.Ms
 

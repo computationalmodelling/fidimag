@@ -166,6 +166,19 @@ Version 4.0
   a precessing macrospin and that the projection conserves the spin length
   better at the same cost
 
+### NEBM and the string method
+
+* **The field of every interaction is computed once per image**, instead of
+  twice. The loop over the images asked for the effective field and then for
+  the energy, and each interaction's `compute_energy` computes its field
+  again. `SimBase.compute_effective_field_and_energy` takes the energies from
+  the fields it has just computed, through a new `energy_from_field` method
+  of the interaction classes; `compute_energy` itself is unchanged. Measured
+  on a thin film with exchange, DMI, anisotropy and Zeeman, the right hand
+  side is around 20 to 35 % faster, with the same energies and forces. An
+  interaction class of your own keeps working without `energy_from_field`,
+  and gains from defining it
+
 ### Demagnetising field
 
 * **Faster FFT demag**: the `O(N)` glue loops around the FFTs are now
