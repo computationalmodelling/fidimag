@@ -31,7 +31,6 @@ in the innermost loop, and the z-axis in the outermost loop!
 from psutil import virtual_memory
 import numpy as np
 from textwrap import dedent
-from six.moves import range
 
 
 class CuboidMesh:

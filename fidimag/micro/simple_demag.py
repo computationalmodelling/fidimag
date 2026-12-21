@@ -22,13 +22,8 @@ class SimpleDemag(Energy):
 
 
     def compute_field(self, t=0):
-        self.spin.shape = (3,-1)
-        self.field.shape = (3,-1)
-        self.field[0][:] = -self.Nx*self.spin[0][:]*self.Ms[:]
-        self.field[1][:] = -self.Ny*self.spin[1][:]*self.Ms[:]
-        self.field[2][:] = -self.Nz*self.spin[2][:]*self.Ms[:]
-        self.spin.shape = (-1,)
-        self.field.shape = (-1,)
+        N = np.array([self.Nx, self.Ny, self.Nz])
+        self.field[:] = (-N * self.spin.reshape(-1, 3) * self.Ms[:, None]).reshape(-1)
         return self.field
 
     def compute_energy(self):

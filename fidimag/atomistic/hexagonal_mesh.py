@@ -41,8 +41,6 @@ Coordinates a
 import numpy as np
 from math import sqrt
 
-from six.moves import range
-
 
 class HexagonalMesh:
     def __init__(self, radius, nx, ny,

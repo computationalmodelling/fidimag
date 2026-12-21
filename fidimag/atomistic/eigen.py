@@ -14,10 +14,14 @@ class EigenProblem:
         self.ny = mesh.ny
         self.n = mesh.n
 
-        self.ngx = mesh.neighbours_x
-        self.ngy = mesh.neighbours_y
-        self.ngz = mesh.neighbours_z
-        self.ngs = mesh.neighbours
+        # The six nearest neighbours of a site are ordered -x, +x, -y, +y, -z, +z,
+        # with -1 where there is none. For the DMI, keep the direction of the
+        # bond with them, which a periodic mesh does not give from the indexes
+        ngs = mesh.neighbours[:, :6]
+        self.ngs = [[j for j in row if j >= 0] for row in ngs]
+        self.ngx, self.ngy, self.ngz = (
+            [[(j, sign) for j, sign in zip(row[k:k + 2], (-1, 1)) if j >= 0]
+             for row in ngs] for k in (0, 2, 4))
 
         self.H = H
         self.Kx = Kx/self.mu_s
@@ -37,13 +41,10 @@ class EigenProblem:
 
 
     def compute_theta_phi(self):
-        xyz = self.m0
+        x, y, z = np.reshape(self.m0, (-1, 3)).T
 
-        xyz.shape = (3, -1)
-        r_xy = np.sqrt(xyz[0, :] ** 2 + xyz[1, :] ** 2)
-        theta = np.arctan2(r_xy, xyz[2, :])
-        phi = np.arctan2(xyz[1, :], xyz[0, :])
-        xyz.shape = (-1,)
+        theta = np.arctan2(np.sqrt(x ** 2 + y ** 2), z)
+        phi = np.arctan2(y, x)
 
         self.theta = theta
         self.phi = phi
@@ -106,14 +107,14 @@ class EigenProblem:
         for i in range(self.n):
             total = 0
 
-            for j in self.ngx[i]:
-                total += self.D*np.sign(j-i)*(st[j]*sp[j]*ct[i]-st[i]*sp[i]*ct[j])
+            for j, sign in self.ngx[i]:
+                total += self.D*sign*(st[j]*sp[j]*ct[i]-st[i]*sp[i]*ct[j])
 
-            for j in self.ngy[i]:
-                total += self.D*np.sign(j-i)*(st[i]*cp[i]*ct[j]-st[j]*cp[j]*ct[i])
+            for j, sign in self.ngy[i]:
+                total += self.D*sign*(st[i]*cp[i]*ct[j]-st[j]*cp[j]*ct[i])
 
-            for j in self.ngz[i]:
-                total += self.D*np.sign(j-i)*(st[i]*st[j]*np.sin(p[i]-p[j]))
+            for j, sign in self.ngz[i]:
+                total += self.D*sign*(st[i]*st[j]*np.sin(p[i]-p[j]))
 
             k = i + self.n
 
@@ -171,30 +172,30 @@ class EigenProblem:
 
             k = i+self.n
 
-            for j in self.ngx[i]:
+            for j, sign in self.ngx[i]:
                 #hu
-                self.M[k,j] -= self.D*np.sign(j-i)*(st[j]*sp[i]*ct[i]-st[i]*sp[j]*ct[j])
-                self.M[k,j+self.n] += self.D*np.sign(j-i)*st[i]*cp[j]
+                self.M[k,j] -= self.D*sign*(st[j]*sp[i]*ct[i]-st[i]*sp[j]*ct[j])
+                self.M[k,j+self.n] += self.D*sign*st[i]*cp[j]
 
                 #hv
-                self.M[i, j] += self.D*np.sign(j-i)*st[j]*cp[i]
+                self.M[i, j] += self.D*sign*st[j]*cp[i]
 
-            for j in self.ngy[i]:
+            for j, sign in self.ngy[i]:
                 #hu
-                self.M[k, j] -= self.D*np.sign(j-i)*(st[i]*cp[j]*ct[j]-st[j]*cp[i]*ct[i])
-                self.M[k,j+self.n] += self.D*np.sign(j-i)*st[i]*sp[j]
+                self.M[k, j] -= self.D*sign*(st[i]*cp[j]*ct[j]-st[j]*cp[i]*ct[i])
+                self.M[k,j+self.n] += self.D*sign*st[i]*sp[j]
 
                 #hv
-                self.M[i, j+self.n] += self.D*np.sign(j-i)*st[j]*sp[i]
+                self.M[i, j] += self.D*sign*st[j]*sp[i]
 
-            for j in self.ngz[i]:
+            for j, sign in self.ngz[i]:
                 #hu
-                self.M[k,j] -= self.D*np.sign(j-i)*ct[i]*ct[j]*np.sin(p[i]-p[j])
-                self.M[k,j+self.n] += self.D*np.sign(j-i)*ct[i]*np.cos(p[i]-p[j])
+                self.M[k,j] -= self.D*sign*ct[i]*ct[j]*np.sin(p[i]-p[j])
+                self.M[k,j+self.n] += self.D*sign*ct[i]*np.cos(p[i]-p[j])
 
                 #hv
-                self.M[i, j] += self.D*np.sign(j-i)*ct[j]*np.cos(p[i]-p[j])
-                self.M[i, j+self.n] += self.D*np.sign(j-i)*np.sin(p[i]-p[j])
+                self.M[i, j] += self.D*sign*ct[j]*np.cos(p[i]-p[j])
+                self.M[i, j+self.n] += self.D*sign*np.sin(p[i]-p[j])
 
 
     def build_matrix(self):

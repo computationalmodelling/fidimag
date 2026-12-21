@@ -412,6 +412,15 @@ Version 4.0
   failed in atomistic simulations
 * **Hubert minimiser**: `set_pins` had no effect, so pinned spins moved
 * **CVODE**: each solver leaked its linear solver when it was destroyed
+* **`SimpleDemag`** read the magnetisation and wrote the field in the wrong
+  layout, so its field and energy were wrong in general
+* **`EigenProblem`** works again: it used a mesh attribute that no longer
+  exists, read the state in the wrong layout, took missing neighbours for the
+  last spin, and had a misplaced DMI term for the bonds along y. It is now
+  tested against the spin waves of a chain
+* **Fidimag imports without `six`**, which was used but not declared as a
+  dependency, and `import fidimag` raises `ImportError` if the extensions
+  cannot be loaded, instead of printing a message and carrying on
 
 ### Removals
 
@@ -511,25 +520,24 @@ uv sync
 
 * New `CMakeLists.txt` for build configuration
 * New `cmake/FindSUNDIALS.cmake` for dependency management
-* Added `clean_cython_files.sh` for cleaning old build artifacts
+* `make clean` removes the build artifacts, those of `setup.py` included
 * Added `BUILD.md` for detailed build documentation
-* Added `MIGRATION.md` for migration guide
 
 #### Breaking Changes
 
-* `setup.py` deprecated (retained for backward compatibility, will be removed in v3.1)
+* `setup.py` is gone
 * Cython-generated `.c` files no longer in source tree (now in `build/` only)
 * Requires CMake 3.18+ for building from source
-* Python 3.9+ required (Python 3.14 recommended)
+* Python 3.12+ required (Python 3.14 recommended)
 * **Python 2 no longer supported** - removed `docker/minimal-py2/`
 
 #### Migration
 
-See `MIGRATION.md` for detailed migration instructions. Quick steps:
+See "Migration from setup.py" in `BUILD.md` for detailed instructions. Quick steps:
 
 ```bash
 # Clean old artifacts
-bash clean_cython_files.sh
+make clean
 
 # Install with new build system
 uv sync
