@@ -30,10 +30,21 @@ for the indexes::
 
     | left right top_right bottom_left top_left bottom_right |
 
-Periodic boundary conditions are well defined in the x direction, however,
-along the y axis, it is only well defined for the DIAGONAL case, where,
-for example, we have periodicity between 0 and 6, 1 and 7 and 2 and 8.
-For the SQUARE case, it is still not properly defined.
+Periodic boundary conditions repeat the drawn sample, so the two arrangements
+are different periodic systems. With a = 2 * radius, the distance between sites,
+the repeated cell has the sides::
+
+    DIAGONAL    (nx a, 0)  and  (ny a / 2, ny a sqrt(3) / 2)     a parallelogram
+    SQUARE      (nx a, 0)  and  (0,        ny a sqrt(3) / 2)     a rectangle
+
+Both are used for the triangular lattice, see Ziff, Finch and Adamchik, PRL 79,
+3447 (1997), who call the boundary of the first one helical or twisted, as going
+through the top edge shifts the position by ny / 2 sites along x, and the second
+one a normal torus. In both of them every site has its six neighbours.
+
+The rows of the SQUARE case alternate, so with periodicity in y it needs an even
+number of them. For example, in the DIAGONAL case the site below 0 to the left
+(south-west) is 6, and the one to the right (south-east) is 7.
 
 Coordinates a
 
@@ -79,7 +90,7 @@ class HexagonalMesh:
         By default, the mesh is not periodic along any axis, so the periodicity
         is set to (False, False). Passing a tuple with any combination of
         entries set to True will enable periodicity along the given axes.
-        Periodic boundaries are not defined when using a 'square' alignment.
+        A 'square' alignment periodic along y needs an even ny.
 
         unit_length ::
 
@@ -150,6 +161,9 @@ class HexagonalMesh:
         self.ny = ny
         self.nz = 1  # time will tell if 0 is a better value here
         self.periodicity = periodicity
+        if alignment == 'square' and periodicity[1] and ny % 2:
+            raise ValueError("A 'square' alignment periodic in y needs an even "
+                             "number of rows, not ny = {}".format(ny))
 
         self.dy = sqrt(3) * radius
         self.dx = 2.0 * radius
@@ -351,29 +365,10 @@ class HexagonalMesh:
         cell would be out of bounds. Handles periodic meshes.
 
         """
-        if self.periodicity[0]:  # if mesh is periodic in x-direction
-            if i == -1:          # then wrap the left side
-                i = self.nx - 1  # to the right
-            if i == self.nx:     # and wrap the right side
-                i = 0            # to the left
+        if self.periodicity[0]:
+            i = i % self.nx
         if self.periodicity[1]:
-            if self.alignment == 'square':
-                raise Exception('PBCs not well '
-                                'defined for a square arrangement')
-                # if j == -1:
-                #     i += int(self.ny / 2)
-                #     j = self.ny - 1
-                # if i == -1:
-                #     i = int(self.ny / 2) - j
-                #     j = self.ny - 1
-                # if j == self.ny:
-                #     j = 0
-                #     i = int(self.ny / 2) - i
-            if self.alignment == 'diagonal':
-                if j == -1:
-                    j = self.ny - 1
-                if j == self.ny:
-                    j = 0
+            j = j % self.ny
         return self._index(i, j)
 
     def _index(self, i, j):
@@ -437,16 +432,13 @@ class HexagonalMesh:
 
     def _ngbs_first_shell(self, i, j):
 
-        # there can be periodicity along x and y axes, but not
-        # along the third cubic axis (would be z), hence, we use
-        # _index to disregard periodicity in the NW and SE directions.
         if self.alignment == 'diagonal':
             return [self.index(i + 1, j),       # right  east
                     self.index(i - 1, j),       # left   west
                     self.index(i, j + 1),       # up     north-east
                     self.index(i, j - 1),       # down   south-west
-                    self._index(i - 1, j + 1),  #        north-west
-                    self._index(i + 1, j - 1),  #        south-east
+                    self.index(i - 1, j + 1),   #        north-west
+                    self.index(i + 1, j - 1),   #        south-east
                     ]
         # For the square alignment, the neighbours position change
         # between odd and even rows
@@ -475,8 +467,8 @@ class HexagonalMesh:
                     self.index(i - 1, j - 1),       # south west
                     self.index(i - 1, j + 2),       # up
                     self.index(i + 1, j - 2),       # down
-                    self._index(i - 2, j + 1),      # north west
-                    self._index(i + 2, j - 1),      # south east
+                    self.index(i - 2, j + 1),       # north west
+                    self.index(i + 2, j - 1),       # south east
                     ]
         elif self.alignment == 'square':
             if j % 2 == 0:
@@ -503,8 +495,8 @@ class HexagonalMesh:
                     self.index(i - 2, j),       # west
                     self.index(i, j + 2),       # north east
                     self.index(i, j - 2),       # south west
-                    self._index(i - 2, j + 2),  # north west
-                    self._index(i + 2, j - 2)   # south east
+                    self.index(i - 2, j + 2),   # north west
+                    self.index(i + 2, j - 2)    # south east
                     ]
         # in this case, the index does not depend on the row
         elif self.alignment == 'square':
@@ -570,8 +562,8 @@ class HexagonalMesh:
                     self.index(i - 3, j),           # west
                     self.index(i, j + 3),           # north east
                     self.index(i, j - 3),           # south west
-                    self._index(i - 3, j + 3),      # north west
-                    self._index(i + 3, j - 3)       # south east
+                    self.index(i - 3, j + 3),       # north west
+                    self.index(i + 3, j - 3)        # south east
                     ]
         elif self.alignment == 'square':
             if j % 2 == 0:
@@ -598,8 +590,8 @@ class HexagonalMesh:
                     self.index(i - 2, j - 2),   # south west
                     self.index(i - 2, j + 4),   # north
                     self.index(i + 2, j - 4),   # south
-                    self._index(i - 4, j + 2),  # north west
-                    self._index(i + 4, j - 2)   # south east
+                    self.index(i - 4, j + 2),   # north west
+                    self.index(i + 4, j - 2)    # south east
                     ]
         # in this case, the index does not depend on the row
         elif self.alignment == 'square':
@@ -665,8 +657,8 @@ class HexagonalMesh:
                     self.index(i - 4, j),       # west
                     self.index(i, j + 4),       # north east
                     self.index(i, j - 4),       # south west
-                    self._index(i - 4, j + 4),  # north west
-                    self._index(i + 4, j - 4)   # south east
+                    self.index(i - 4, j + 4),   # north west
+                    self.index(i + 4, j - 4)    # south east
                     ]
         # in this case, the index does not depend on the row
         elif self.alignment == 'square':

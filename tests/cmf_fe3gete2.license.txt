@@ -1,0 +1,24 @@
+The file cmf_fe3gete2.npz is not covered by the licence of Fidimag. It is
+adapted from:
+
+    M. T. Birch et al., "Data set for: History-dependent domain and skyrmion
+    formation in 2D van der Waals magnet Fe3GeTe2", Zenodo (2022),
+    https://doi.org/10.5281/zenodo.6346695
+
+which is available under the Creative Commons Attribution 4.0 International
+licence (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+The data are those of the mean-field simulations of the paper:
+
+    M. T. Birch et al., "History-dependent domain and skyrmion formation in 2D
+    van der Waals magnet Fe3GeTe2", Nat. Commun. 13, 3035 (2022),
+    https://doi.org/10.1038/s41467-022-30740-7
+
+Changes, from the file Meanfield_Simulations/dmi_0.2/dmimf_data.h5:
+
+  - h, m: the fields and the spins of two of the states at beta = 0.5
+    (data/dmimf_6_59 and data/dmimf_6_60), with the spins in single precision
+  - K: the anisotropy of every site, which is not in the data set. It was
+    calculated from the saturated state at h = -15 (data/dmimf_6_0)
+
+The authors of the data do not endorse Fidimag or this use of them.

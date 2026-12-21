@@ -100,8 +100,8 @@ def test_neighbours_x_periodic_all():
     """
     print("")
     mesh = HexagonalMesh(1, 2, 1, periodicity=(True, True))
-    assert (mesh.neighbours == [[1, 1, -1, -1, -1, -1],
-                                [0, 0, -1, -1, -1, -1]]).all()
+    assert (mesh.neighbours == [[1, 1, -1, -1, 1, 1],
+                                [0, 0, -1, -1, 0, 0]]).all()
 
 
 def test_neighbours_y():
@@ -153,23 +153,21 @@ def test_neighbours_y_periodic():
                                 [-1, -1, 0, 0, -1, -1]]).all()
 
 
-# We need to CHECK the validity of the periodicity for this
-# particular arrangement
-# def test_neighbours_y_periodic_square():
-#     """
-#     /\
-#    |  |
-#    | 1|
-#     \/\
-#     |  |    Hexagon size 1.
-#     | 0|    Cells 1 x 2.
-#      \/
-#
-#     """
-#     mesh = HexagonalMesh(1, 1, 2, periodicity=(False, True),
-#                          alignment='square')
-#     assert (mesh.neighbours == [[-1, -1, -1, -1, 1, 1],
-#                                 [-1, -1, -1, -1, 0, 0]]).all()
+def test_neighbours_y_periodic_square():
+    r"""
+    /\
+   |  |
+   | 1|
+    \/\
+    |  |    Hexagon size 1.
+    | 0|    Cells 1 x 2.
+     \/
+
+    """
+    mesh = HexagonalMesh(1, 1, 2, periodicity=(False, True),
+                         alignment='square')
+    assert (mesh.neighbours == [[-1, -1, -1, 1, 1, -1],
+                                [-1, -1, 0, -1, -1, 0]]).all()
 
 
 def test_nearest_neighbours_multiple():
@@ -347,11 +345,6 @@ def test_hexagonal_mesh_creation_periodic_x():
     assert mesh.n == 4
 
 
-@pytest.mark.xfail(reason="Skipping because this is not supported")
-def test_hexagonal_mesh_creation_periodic_square_y():
-    mesh = HexagonalMesh(1, 2, 2, alignment='square', periodicity=(False, True, False))
-
-
 def test_square_lattice_periodic_in_x():
     """Issue #129: a square arrangement periodic in x failed to build.
 
@@ -374,10 +367,33 @@ def test_square_lattice_periodic_in_x():
     assert first in mesh.neighbours[last]
 
 
-def test_square_lattice_periodic_in_y_is_rejected():
-    """Periodicity in y is not defined for this arrangement, and says so."""
-    with pytest.raises(Exception, match='not well defined'):
-        HexagonalMesh(1.25, 4, 4, alignment='square', periodicity=(False, True))
+def test_square_lattice_periodic_in_y_needs_an_even_number_of_rows():
+    with pytest.raises(ValueError, match='even number of rows'):
+        HexagonalMesh(1.25, 4, 5, alignment='square', periodicity=(False, True))
+
+
+@pytest.mark.parametrize('periodicity', [(True, True), (True, False), (False, True), (False, False)])
+@pytest.mark.parametrize('alignment', ['diagonal', 'square'])
+def test_periodic_neighbours_are_those_at_the_distance_of_their_shell(alignment, periodicity):
+    """Against the distances to the sites of the repeated samples, for the nine shells."""
+    nx, ny = 11, 12
+    mesh = HexagonalMesh(0.5, nx, ny, alignment=alignment, periodicity=periodicity, shells=9)
+    height = ny * np.sqrt(3) / 2
+    sides = np.array([[nx, 0, 0], [ny / 2 if alignment == 'diagonal' else 0, height, 0]])
+
+    r = mesh.coordinates[None] - mesh.coordinates[:, None]
+    images = [p * sides[0] + q * sides[1]
+              for p in ((-1, 0, 1) if periodicity[0] else (0,))
+              for q in ((-1, 0, 1) if periodicity[1] else (0,))]
+    distance = np.min([np.linalg.norm(r + image, axis=-1) for image in images], axis=0)
+
+    # The distances of the shells of the triangular lattice, squared
+    for shell, d2 in enumerate((1, 3, 4, 7, 9, 12, 13, 16, 19)):
+        columns = slice(mesh._sum_ngbs_shell[shell], mesh._sum_ngbs_shell[shell + 1])
+        for site in range(mesh.n):
+            found = mesh.neighbours[site, columns]
+            expected = np.flatnonzero(np.isclose(distance[site] ** 2, d2))
+            assert sorted(found[found >= 0]) == sorted(expected)
 
 
 def test_periodicity_does_not_change_the_drawn_geometry():

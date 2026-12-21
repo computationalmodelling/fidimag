@@ -378,6 +378,12 @@ Version 4.0
   `test_skx_num_micromagnetic`, which was capped at 1000 steps but needs about
   1123, so it had been measuring an unrelaxed state; its cap is raised and the
   skyrmion number it asserts is unchanged
+* **Hexagonal meshes connect all the neighbours across a periodic boundary.**
+  The north-west and south-east neighbours were left out, so most sites at the
+  edge had five nearest neighbours and not six, and so were the ones of the
+  second and further shells that are more than a step past the edge. Results on
+  periodic hexagonal meshes change slightly. The square arrangement can now be
+  periodic in y too, with an even number of rows
 * **Hexagonal meshes with a square arrangement can be periodic in x again**
   (issue #129, open since 2019). `init_grid` asks which neighbouring hexagons
   have already been built, so that a shared corner is not created twice, and
