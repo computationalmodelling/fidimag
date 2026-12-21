@@ -179,6 +179,28 @@ Version 4.0
   interaction class of your own keeps working without `energy_from_field`,
   and gains from defining it
 
+* **New `stopping_max_force` argument of `relax`**, which stops on the largest
+  force on the band, in the units of the effective field and over the sites
+  with material only. `stopping_dYdt` measures how far the band moved, and can
+  be met while the force is still large
+* **Images can be concentrated where the energy changes.** With
+  `spring_force_ratio` above 0 the spring force spaces them by the slope of
+  the energy, or by its curvature with `spring_weighting = 'curvature'`. The
+  default is still an equal spacing
+* **The Verlet integrator projects the velocity over the whole band**, rather
+  than image by image, which converges better
+* **Less memory with CVODE**: restarted GMRES(30) replaces a Krylov basis of
+  300 vectors, about 740 MB instead of 7 GB for 26 images of a 200x200 mesh.
+  `maxl` and `maxrs` are arguments of `initialise_integrator`
+* **The spherical NEBM works.** Its tangents were not normalised, and the
+  gradient, the distances and the wrapping of the angles were inconsistent,
+  so it could not relax the two particle problem. It now reaches the
+  reference barrier
+* The variable spring constant compared the energy of an image with its left
+  neighbour only, and now uses both
+* The attribute `gradientE` is now `negH`, since it holds minus the effective
+  field
+
 ### Demagnetising field
 
 * **Faster FFT demag**: the `O(N)` glue loops around the FFTs are now
@@ -207,6 +229,10 @@ Version 4.0
   and its C++ extension. It is back and wired into CMake, `compute_energy` no
   longer returns 0, and `tests/test_demag_fmm.py` checks both the `fmm` and
   `bh` methods against brute-force `DemagFull`
+
+* **Faster `DemagFMM`** (#182): harmonic-compressed operators, on by default
+  (`compressed=False` turns them off), and planar operators for 2D meshes.
+  Sites without magnetic moment are left out of the tree
 
 ### VTK output
 
@@ -365,6 +391,27 @@ Version 4.0
   `test_hexagonal_mesh_creation_periodic_x`, marked `xfail` as unsupported,
   now passes and the marker is removed
 * **The string method with CVODE spaces its images along the band the integrator returned**, not along CVODE's last trial state
+
+* **The Baryakhtar drivers work** (#190). `llbar` could not be constructed, and
+  the kernels of `llbar` and `llbar_full` read the fields in the wrong layout
+  and `alpha` past its end. Both are now tested against the equations, and
+  there is a notebook on the domain wall mobility
+* **Atomistic interfacial DMI** read the strength of each bond from the wrong
+  place, so the field was wrong if `D` differed between bonds. A uniform `D`
+  was not affected (#191)
+* **`dm/dt` in `relax()` is computed per spin.** It mixed the components of
+  different spins, and was off by up to a factor of sqrt(3), so a relaxation
+  can stop a little earlier or later than before (#192)
+* **`compute_average` counts only the cells with material** in micromagnetic
+  simulations. The average, and the `m_x`, `m_y` and `m_z` columns of the data
+  file, were too small if some cells had `Ms = 0` (#193)
+* **Atomistic `Demag` follows `mu_s`** when it is set after the interaction was
+  added; it kept using the old moments (#196)
+* **The `euler` and `rk4` integrators** (#197): `rk4` was only first order, the
+  `_openmp` names raised `TypeError`, `set_m` did not restart them, and they
+  failed in atomistic simulations
+* **Hubert minimiser**: `set_pins` had no effect, so pinned spins moved
+* **CVODE**: each solver leaked its linear solver when it was destroyed
 
 ### Removals
 
